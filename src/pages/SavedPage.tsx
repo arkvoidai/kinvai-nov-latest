@@ -51,9 +51,6 @@ export function SavedPage() {
           <div>
             <div className="flex items-center gap-2">
               <TagPill>SAVED</TagPill>
-              {catalogueIsPreview && savedProducts.length > 0 && (
-                <TagPill tone="warning">Preview data</TagPill>
-              )}
             </div>
             <SplitHeadline
               as="h1"

@@ -62,22 +62,16 @@ interface SwatchSpec {
 }
 
 const SWATCHES: SwatchSpec[] = [
-  { token: '--page', name: 'Porcelain Page', hex: '#F4F2EE', textHex: '#111111', usage: 'Page canvas' },
-  { token: '--surface', name: 'Surface White', hex: '#FFFFFF', textHex: '#111111', usage: 'Raised tiles & inputs' },
-  { token: '--stone', name: 'Warm Stone', hex: '#EDEAE5', textHex: '#111111', usage: 'Soft tiles, chips, cocoa tint' },
-  { token: '--line', name: 'Hairline', hex: '#E3DFD8', textHex: '#111111', usage: '1px borders & dividers' },
-  { token: '--ink', name: 'Primary Ink', hex: '#111111', textHex: '#F4F2EE', usage: 'Text, primary CTA, footer' },
-  { token: '--ink-2', name: 'Secondary Ink', hex: '#55524D', textHex: '#FFFFFF', usage: 'Secondary body text' },
-  { token: '--ink-3', name: 'Muted Ink', hex: '#8A867F', textHex: '#FFFFFF', usage: 'Captions only (never body)' },
-  { token: '--brand', name: 'Persimmon', hex: '#FF5B1F', textHex: '#111111', usage: 'Brand dot, focus ring' },
-  { token: '--brand-deep', name: 'Persimmon Deep', hex: '#C93A0A', textHex: '#FFFFFF', usage: 'Brand links (AA on white)' },
-  { token: '--peach', name: 'Peach (Apricot)', hex: '#FFD9C4', textHex: '#111111', usage: 'Run the Shop collection' },
-  { token: '--butter', name: 'Butter', hex: '#FFEFA8', textHex: '#111111', usage: 'Make the Thing collection' },
-  { token: '--lilac', name: 'Lilac', hex: '#DDD3FF', textHex: '#111111', usage: 'Build the World collection' },
-  { token: '--rose', name: 'Rose', hex: '#FFD3DE', textHex: '#111111', usage: 'Ship the Interface collection' },
-  { token: '--success', name: 'Success', hex: '#1E7A4F', textHex: '#FFFFFF', usage: 'Confirmed states' },
-  { token: '--warning', name: 'Warning', hex: '#B7791F', textHex: '#FFFFFF', usage: 'Preview / caution icon' },
-  { token: '--error', name: 'Error', hex: '#C42B2B', textHex: '#FFFFFF', usage: 'Validation & alerts' },
+  { token: '--canvas', name: 'Warm Ivory Canvas', hex: '#F9F8F6', textHex: '#111111', usage: 'Primary editorial page canvas' },
+  { token: '--surface', name: 'Gallery White', hex: '#FFFFFF', textHex: '#111111', usage: 'Raised exhibition surfaces & inputs' },
+  { token: '--border', name: 'Silk Limestone', hex: '#EAE7E1', textHex: '#111111', usage: '1px architectural hairlines & borders' },
+  { token: '--stone', name: 'Warm Parchment', hex: '#F3F0EB', textHex: '#111111', usage: 'Secondary plinths & soft fills' },
+  { token: '--ink-primary', name: 'Editorial Ink', hex: '#111111', textHex: '#F9F8F6', usage: 'Primary typography & dark controls' },
+  { token: '--ink-secondary', name: 'Taupe Graphite', hex: '#6B6762', textHex: '#FFFFFF', usage: 'Secondary prose & subtitles' },
+  { token: '--signature-accent', name: 'Deep Oxblood', hex: '#6D001A', textHex: '#FFFFFF', usage: 'Signature brand accent & primary CTA' },
+  { token: '--signature-accent-hover', name: 'Velvet Burgundy', hex: '#870A27', textHex: '#FFFFFF', usage: 'Primary CTA hover & active links' },
+  { token: '--semantic-success', name: 'Botanical Emerald', hex: '#1B6B44', textHex: '#FFFFFF', usage: 'Confirmed checkout & library states' },
+  { token: '--semantic-error', name: 'Venetian Crimson', hex: '#B42318', textHex: '#FFFFFF', usage: 'Validation & error alerts' },
 ];
 
 type BentoViewport = 360 | 768 | 1440;

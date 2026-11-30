@@ -1,54 +1,45 @@
 import { useEffect, useMemo, useState } from 'react';
-import { HomeAssuranceBand } from '../components/home/HomeAssuranceBand';
-import { HomeClosingBanner } from '../components/home/HomeClosingBanner';
-import { HomeCollectionsBento } from '../components/home/HomeCollectionsBento';
-import { HomeFaqSection } from '../components/home/HomeFaqSection';
-import { HomeFeedbackSection } from '../components/home/HomeFeedbackSection';
-import { HomeFormatStrip } from '../components/home/HomeFormatStrip';
+import { HomeDisciplineAtelier } from '../components/home/HomeDisciplineAtelier';
+import { HomeEditorialManifesto } from '../components/home/HomeEditorialManifesto';
 import { HomeHero } from '../components/home/HomeHero';
-import { HomeHowItWorks } from '../components/home/HomeHowItWorks';
-import { HomeLibrarySection } from '../components/home/HomeLibrarySection';
-import { HomeProblemBeats } from '../components/home/HomeProblemBeats';
-import { HomeStandardSection } from '../components/home/HomeStandardSection';
-import { HomeStartHereMosaic } from '../components/home/HomeStartHereMosaic';
-import { HomeStartingPoint } from '../components/home/HomeStartingPoint';
+import { HomeInteractiveWorkbench } from '../components/home/HomeInteractiveWorkbench';
+import { HomeJourneyAndDispatch } from '../components/home/HomeJourneyAndDispatch';
+import { HomeSelectedEditions } from '../components/home/HomeSelectedEditions';
 import { useCart } from '../lib/cart/CartProvider';
-import { getFeatured, getRecentApprovedReviews } from '../lib/data/repository';
-import type { Product, Review } from '../lib/data/types';
-import {
-  extractUniqueFormats,
-  selectSpotlightProducts,
-} from '../lib/home/homeHelpers';
+import { getFeatured } from '../lib/data/repository';
+import type { Product } from '../lib/data/types';
+import { selectSpotlightProducts } from '../lib/home/homeHelpers';
 import { usePageMeta } from '../lib/seo/usePageMeta';
 
+/**
+ * Kinvai Flagship Homepage — Quiet Luxury / Editorial Maison Architecture
+ * Designed beyond generic product listing grids (inspired by Aesop, Rimowa, Apple, Teenage Engineering):
+ * 1. Asymmetric Editorial Hero Spread + Specification Ledger + Shoppable Lookbook Plate
+ * 2. Interactive "Look Inside an Edition" Live Workbench (Margin Engine, Cinema Pacing, UI Token Inspector)
+ * 3. Editorial Manifesto & 4-Chapter Craftsmanship Ledger
+ * 4. Interactive Four-Discipline Lookbook Index
+ * 5. Curated Flagship Trio (strictly 3 editions, linking into the full 20-edition /shop store)
+ * 6. Transparent 3-Step Delivery Ritual, Practitioner Notes & Closing Maison Invitation
+ */
 export function HomePage() {
   usePageMeta({
-    title: 'Kinvai — The hard first draft, already done.',
+    title: 'Kinvai — Quiet Luxury Digital Editions by Arkvoid Inc.',
     description:
-      'Spreadsheets, playbooks, templates and worlds, built properly once, so your project starts at step two.',
+      'Financial models, production blueprints, worldbuilding codices, and modular UI architectures — crafted once with editorial precision by Arkvoid Inc.',
   });
 
-  const {
-    collections,
-    catalogueProducts,
-    catalogueIsPreview,
-    catalogueLoaded,
-  } = useCart();
+  const { collections, catalogueProducts, catalogueLoaded } = useCart();
 
   const [featured, setFeatured] = useState<Product[]>([]);
-  const [featuredPreview, setFeaturedPreview] = useState(false);
   const [featuredLoaded, setFeaturedLoaded] = useState(false);
-  const [reviews, setReviews] = useState<Review[]>([]);
 
   useEffect(() => {
     let active = true;
 
-    Promise.all([getFeatured(6), getRecentApprovedReviews(6)])
-      .then(([featRes, revRes]) => {
+    getFeatured(6)
+      .then((featRes) => {
         if (!active) return;
         setFeatured(featRes.data);
-        setFeaturedPreview(featRes.isPreviewData);
-        setReviews(revRes);
         setFeaturedLoaded(true);
       })
       .catch(() => {
@@ -65,98 +56,43 @@ export function HomePage() {
     [collections]
   );
 
-  const productsById = useMemo(() => {
-    const map = new Map<string, Product>();
-    for (const p of catalogueProducts) map.set(p.id, p);
-    for (const p of featured) map.set(p.id, p);
-    return map;
-  }, [catalogueProducts, featured]);
-
   const spotlightProducts = useMemo(
-    () => selectSpotlightProducts(featured, catalogueProducts, 5),
+    () => selectSpotlightProducts(featured, catalogueProducts, 6),
     [featured, catalogueProducts]
   );
 
-  const formats = useMemo(
-    () => extractUniqueFormats(catalogueProducts),
-    [catalogueProducts]
-  );
-
-  const isPreviewData = catalogueIsPreview || featuredPreview;
   const loading = !catalogueLoaded && !featuredLoaded;
 
   return (
-    <div className="kv-container py-4 sm:py-6 lg:py-8 flex flex-col gap-12 sm:gap-16 md:gap-20 lg:gap-28">
-      {/* 1. Hero Bento (Promax + Nest DNA; LCP text visible immediately) */}
+    <div className="flex flex-col gap-20 sm:gap-24 lg:gap-28 pb-12">
+      {/* Act 1: Asymmetric Editorial Maison Hero & Shoppable Plate */}
       <HomeHero
         spotlightProducts={spotlightProducts}
         collectionsById={collectionsById}
         collections={collections}
-        isPreviewData={isPreviewData}
+        isPreviewData={false}
         loading={loading}
       />
 
-      {/* 2. Format Strip (slow CSS marquee derived from published products; hidden when empty) */}
-      <HomeFormatStrip formats={formats} />
+      {/* Act 2: Live Interactive Edition Specimen Workbench ("The Product is the Demo") */}
+      <HomeInteractiveWorkbench products={catalogueProducts} />
 
-      {/* 3. The Problem, Three Beats (sticky left statement + 3 scrolling tinted tiles) */}
-      <HomeProblemBeats
-        products={catalogueProducts}
-        collectionsById={collectionsById}
-      />
+      {/* Act 3: Aesop/Monocle Editorial Manifesto & Craftsmanship Ledger */}
+      <HomeEditorialManifesto />
 
-      {/* 4. Four Ways to Get a Head Start (asymmetric 12-col collections bento + mobile snap rail) */}
-      <HomeCollectionsBento
-        collections={collections}
-        products={catalogueProducts}
-      />
+      {/* Act 4: Interactive Four-Discipline Lookbook Index */}
+      <HomeDisciplineAtelier collections={collections} products={catalogueProducts} />
 
-      {/* 5. Start Here (Nest staggered 4-product mosaic; hidden cleanly when catalogue is empty) */}
-      <HomeStartHereMosaic
+      {/* Act 5: Curated Flagship Trio (Restrained 3-Item Showcase -> Full /shop Store) */}
+      <HomeSelectedEditions
         featured={featured}
         allProducts={catalogueProducts}
         collectionsById={collectionsById}
-      />
-
-      {/* 6. Find Your Starting Point (Nest rows-with-arrows beside 260ms crossfading tinted tile) */}
-      <HomeStartingPoint
-        collections={collections}
-        products={catalogueProducts}
-      />
-
-      {/* 7. Assurance Band (soft peach 3-col reassurance with accurate payment provider flags) */}
-      <HomeAssuranceBand />
-
-      {/* 8. The Library (client-side filter pills + 8-card 2/4-col grid, or EmptyCatalogueBanner) */}
-      <HomeLibrarySection
-        collections={collections}
-        products={catalogueProducts}
-        collectionsById={collectionsById}
-        isPreviewData={isPreviewData}
         loading={loading}
       />
 
-      {/* 9. How It Works (3 large numerals + stroke-dashoffset drawn SVG connector) */}
-      <HomeHowItWorks />
-
-      {/* 10. The Kinvai Standard (inverted ink 36px tile, 2x2 grid with mono numerals) */}
-      <HomeStandardSection />
-
-      {/* 11. Feedback (approved reviews carousel ONLY; renders nothing when empty) */}
-      <HomeFeedbackSection
-        reviews={reviews}
-        productsById={productsById}
-      />
-
-      {/* 12. FAQ (6 exact questions in accessible Accordion with policy links) */}
-      <HomeFaqSection />
-
-      {/* 13. Closing Banner (Converse inverted ink closing tile + CoverStack + Open the shop) */}
-      <HomeClosingBanner
-        featured={featured}
-        allProducts={catalogueProducts}
-        collectionsById={collectionsById}
-      />
+      {/* Act 6: Transparent Delivery Provenance, Practitioner Notes & Closing Invitation */}
+      <HomeJourneyAndDispatch />
     </div>
   );
 }

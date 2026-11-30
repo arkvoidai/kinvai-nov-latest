@@ -3,17 +3,16 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { EmptyCatalogueBanner } from '../components/layout/EmptyCatalogueBanner';
 import { ProductCard } from '../components/layout/ProductCard';
-import { Breadcrumb, Button, ProductCover, PriceTag, TagPill } from '../components/primitives';
+import { Breadcrumb, Button, ProductCover, PriceTag } from '../components/primitives';
 import { ShopErrorTile } from '../components/shop/ShopErrorTile';
 import { ShopFilterBar } from '../components/shop/ShopFilterBar';
 import { ShopProductGrid } from '../components/shop/ShopProductGrid';
 import { useCart } from '../lib/cart/CartProvider';
-import { accentToTileVariant } from '../lib/data/format';
 import { getProducts } from '../lib/data/repository';
 import { SEED_COLLECTIONS } from '../lib/data/seed';
 import type { Collection, PaginatedProductsResult, Product } from '../lib/data/types';
 import { orderCanonicalCollections } from '../lib/home/homeHelpers';
-import { SplitHeadline } from '../lib/motion';
+import { useLanguage } from '../lib/i18n/LanguageProvider';
 import { usePageMeta } from '../lib/seo/usePageMeta';
 import {
   countActiveFilters,
@@ -26,19 +25,12 @@ import {
   type ShopFilterState,
 } from '../lib/shop/shopFilters';
 
-const SPOTLIGHT_BG: Record<string, string> = {
-  'tint-peach': 'bg-peach',
-  'tint-butter': 'bg-butter',
-  'tint-lilac': 'bg-lilac',
-  'tint-rose': 'bg-rose',
-  stone: 'bg-peach-muted',
-};
-
 export function ShopPage() {
+  const { t } = useLanguage();
   usePageMeta({
-    title: 'Shop — Kinvai',
+    title: 'Catalog — Kinvai',
     description:
-      'Everything, in one place. Browse downloadable spreadsheets, playbooks, templates, worlds and interface kits.',
+      'Commercial spreadsheets, production blueprints, worldbuilding atlases, and modular UI architectures by Arkvoid Inc.',
   });
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -237,8 +229,6 @@ export function ShopPage() {
   const spotlightCollection = spotlightProduct?.collection_id
     ? collectionsById.get(spotlightProduct.collection_id) ?? null
     : null;
-  const spotlightTint = accentToTileVariant(spotlightCollection?.accent);
-  const spotlightBg = SPOTLIGHT_BG[spotlightTint] ?? 'bg-peach-muted';
 
   // Three real product suggestions for empty filter state
   const emptySuggestions = useMemo(() => {
@@ -247,104 +237,99 @@ export function ShopPage() {
 
   return (
     <div className="kv-container py-5 sm:py-8 lg:py-10 flex flex-col gap-7 sm:gap-9">
-      {/* ==================== EDITORIAL SHOP ENTRANCE (Promax + Nest + Converse DNA) ==================== */}
-      <section aria-labelledby="shop-heading" className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Left 7 cols: White editorial entrance tile */}
-        <div className="lg:col-span-7 rounded-[28px] lg:rounded-[36px] bg-surface border border-line p-6 sm:p-8 lg:p-11 flex flex-col justify-between gap-6">
+      {/* ==================== QUIET LUXURY CATALOGUE ENTRANCE ==================== */}
+      <section aria-labelledby="shop-heading" className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="lg:col-span-7 rounded-[18px] bg-surface border border-line shadow-[var(--shadow-card)] p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
           <div className="flex flex-col gap-4">
-            <Breadcrumb items={[{ label: 'Home', to: '/' }, { label: 'Shop' }]} />
+            <Breadcrumb items={[{ label: 'Home', to: '/' }, { label: t('nav.store') }]} />
 
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <TagPill>THE SHOP</TagPill>
-              {result?.isPreviewData && <TagPill tone="warning">Preview data</TagPill>}
-            </div>
-
-            <SplitHeadline
+            <h1
               id="shop-heading"
-              as="h1"
-              immediate
-              text="Everything, *in one place.*"
-              className="type-display font-semibold text-ink leading-[1.03]"
-            />
+              className="font-display text-[clamp(2.25rem,4.6vw,3.5rem)] font-semibold text-ink leading-[1.03] tracking-[-0.025em]"
+            >
+              {t('shop.title')}{' '}
+              <span className="block italic font-normal text-ink-2 mt-1">
+                {t('shop.titleAccent')}
+              </span>
+            </h1>
 
-            <p className="type-body text-ink-2 max-w-[46ch]">
-              Spreadsheets, playbooks, worldbuilding binders and clean UI systems — each built
-              properly once, priced in USD, and yours to re-download for life.
-            </p>
+            <p className="type-body text-ink-2 max-w-[48ch]">{t('shop.subtitle')}</p>
           </div>
 
-          <div className="pt-5 border-t border-line flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className="w-2 h-2 rounded-full bg-brand shrink-0" aria-hidden="true" />
+          <div className="flex flex-col gap-4 pt-5 border-t border-line">
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.09em] text-ink-2">
+              Instant Private Download · Native Editable Files · Lifetime Single Licence · Verified USD Checkout
+            </p>
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <p className="font-mono text-xs uppercase tracking-[0.08em] text-ink tabular-nums">
                 {loading
-                  ? 'Updating catalogue…'
-                  : `${totalCount} ${totalCount === 1 ? 'system' : 'systems'}${
-                      hasFilters ? ' matching filters' : ' available'
+                  ? 'Loading catalogue…'
+                  : `${totalCount} ${totalCount === 1 ? 'edition' : 'editions'}${
+                      hasFilters ? ' matching filters' : ' ready to acquire'
                     }`}
               </p>
+              <Link
+                to="/collections"
+                viewTransition
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-ink hover:text-brand transition-colors"
+              >
+                <span>Browse by discipline</span>
+                <ArrowUpRight size={15} strokeWidth={1.85} aria-hidden="true" />
+              </Link>
             </div>
-            <Link
-              to="/collections"
-              viewTransition
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-ink hover:text-brand-deep transition-colors"
-            >
-              <span>Browse by collection</span>
-              <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
-            </Link>
           </div>
         </div>
 
-        {/* Right 5 cols: Asymmetric Promax spotlight / quick-shelf tile */}
-        <div
-          className={`lg:col-span-5 rounded-[28px] lg:rounded-[36px] border border-ink/[0.08] p-5 sm:p-6 flex flex-col justify-between gap-4 ${spotlightBg}`}
-        >
+        {/* Right 5 cols: Editorial Spotlight Edition */}
+        <div className="lg:col-span-5 rounded-[18px] bg-stone border border-line p-5 sm:p-6 flex flex-col justify-between gap-4">
           {spotlightProduct ? (
             <>
               <div className="flex items-center justify-between gap-2">
-                <TagPill className="bg-surface/95">Editor&apos;s pick</TagPill>
-                <PriceTag cents={spotlightProduct.price_cents} pill />
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-brand font-medium">
+                  Editor&apos;s pick
+                </span>
+                <PriceTag cents={spotlightProduct.price_cents} size="md" />
               </div>
 
               <Link
                 to={`/products/${spotlightProduct.slug}`}
                 viewTransition
-                className="group rounded-[22px] bg-surface border border-ink/[0.08] p-4 flex items-center gap-4 hover:border-ink/25 transition-colors kv-press"
+                className="group rounded-[14px] bg-surface border border-line p-3.5 flex flex-col gap-3.5 hover:border-ink/30 transition-colors kv-press"
               >
-                <div className="w-[100px] sm:w-[112px] shrink-0">
-                  <ProductCover
-                    product={spotlightProduct}
-                    collection={spotlightCollection}
-                    ratio="4/5"
-                    size="sm"
-                    priority
-                    className="rounded-[14px]"
-                  />
-                </div>
-                <div className="min-w-0 flex-1 flex flex-col gap-1.5">
-                  {spotlightCollection && (
-                    <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-2">
-                      {spotlightCollection.name}
-                    </span>
-                  )}
-                  <p className="text-base font-semibold text-ink line-clamp-2 group-hover:underline underline-offset-4">
-                    {spotlightProduct.name}
-                  </p>
-                  {spotlightProduct.tagline && (
-                    <p className="text-xs text-ink-2 line-clamp-2">
-                      {spotlightProduct.tagline}
+                <ProductCover
+                  product={spotlightProduct}
+                  collection={spotlightCollection}
+                  ratio="4/3"
+                  size="sm"
+                  priority
+                  className="rounded-[10px]"
+                />
+                <div className="flex items-end justify-between gap-3 px-0.5">
+                  <div className="min-w-0 flex-1 flex flex-col gap-1">
+                    {spotlightCollection && (
+                      <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-2">
+                        {spotlightCollection.name}
+                      </span>
+                    )}
+                    <p className="font-display text-[20px] font-semibold text-ink leading-[1.15] line-clamp-1 group-hover:text-brand transition-colors">
+                      {spotlightProduct.name}
                     </p>
-                  )}
+                    {spotlightProduct.tagline && (
+                      <p className="text-xs text-ink-2 line-clamp-1">
+                        {spotlightProduct.tagline}
+                      </p>
+                    )}
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="w-9 h-9 rounded-full bg-brand text-white inline-flex items-center justify-center shrink-0 group-hover:bg-brand-deep transition-colors"
+                  >
+                    <ArrowUpRight size={16} strokeWidth={1.85} className="kv-arrow-icon" />
+                  </span>
                 </div>
-                <span
-                  aria-hidden="true"
-                  className="w-9 h-9 rounded-full bg-ink text-white inline-flex items-center justify-center shrink-0"
-                >
-                  <ArrowUpRight size={16} strokeWidth={1.75} className="kv-arrow-icon" />
-                </span>
               </Link>
 
-              <div className="flex items-center justify-between gap-2 text-xs font-mono uppercase tracking-[0.06em] text-ink-2 px-1">
+              <div className="flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.07em] text-ink-2 px-0.5">
                 <span>1 licence · Instant download</span>
                 <span>{spotlightProduct.sku}</span>
               </div>
@@ -352,17 +337,19 @@ export function ShopPage() {
           ) : (
             <div className="flex flex-col justify-between gap-4 h-full">
               <div className="flex items-center justify-between gap-2">
-                <TagPill className="bg-surface/95">Four shelves</TagPill>
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-brand font-medium">
+                  Four disciplines
+                </span>
                 <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-2">
                   USD · Instant
                 </span>
               </div>
 
-              <div className="rounded-[22px] bg-surface border border-ink/[0.08] p-5 flex-1 flex flex-col justify-between gap-3">
+              <div className="rounded-[14px] bg-surface border border-line p-5 flex-1 flex flex-col justify-between gap-3">
                 <div>
-                  <p className="text-base font-semibold text-ink">Browse by discipline</p>
+                  <p className="font-display text-xl font-semibold text-ink">Browse by discipline</p>
                   <p className="text-xs text-ink-2 mt-1 leading-relaxed">
-                    Every downloadable system is grouped into one of four focused collections.
+                    Every downloadable system is grouped into one of four focused editions.
                   </p>
                 </div>
 
@@ -372,7 +359,7 @@ export function ShopPage() {
                       key={col.slug}
                       to={`/collections/${col.slug}`}
                       viewTransition
-                      className="group py-2.5 flex items-center justify-between gap-3 text-ink hover:text-brand-deep transition-colors"
+                      className="group py-2.5 flex items-center justify-between gap-3 text-ink hover:text-brand transition-colors"
                     >
                       <div className="flex items-start gap-2.5 min-w-0">
                         <span className="font-mono text-[11px] text-ink-2 pt-0.5 tabular-nums">
@@ -421,10 +408,12 @@ export function ShopPage() {
           <EmptyCatalogueBanner />
         ) : (
           <div className="flex flex-col gap-8">
-            <div className="rounded-[28px] bg-surface border border-line p-8 sm:p-12 text-center flex flex-col items-center gap-4">
-              <TagPill>No matches</TagPill>
-              <h2 className="type-h2 font-semibold text-ink max-w-[26ch]">
-                Nothing matched. Try fewer words or browse a collection.
+            <div className="rounded-[18px] bg-surface border border-line p-8 sm:p-12 text-center flex flex-col items-center gap-4">
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-brand font-medium">
+                No matches
+              </span>
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-ink max-w-[26ch]">
+                Nothing matched. Try fewer words or browse a discipline.
               </h2>
               <p className="text-sm text-ink-2 max-w-[44ch]">
                 Remove a format or price filter, or reset to explore every published system.
@@ -434,7 +423,7 @@ export function ShopPage() {
                   Clear filters
                 </Button>
                 <Button variant="secondary" to="/collections">
-                  Browse collections
+                  Browse disciplines
                 </Button>
               </div>
             </div>

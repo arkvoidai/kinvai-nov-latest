@@ -613,7 +613,6 @@ export function CollectionDetailPage() {
                   ? 'Checking shelf…'
                   : `${totalCount} ${totalCount === 1 ? 'system' : 'systems'}`}
               </span>
-              {result?.isPreviewData && <TagPill tone="warning">Preview data</TagPill>}
             </div>
 
             <h1

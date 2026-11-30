@@ -1,10 +1,12 @@
+import { useRef, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { accentToTileVariant } from '../../lib/data/format';
+import { Check, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { useCart } from '../../lib/cart/CartProvider';
+import { formatPrice } from '../../lib/data/format';
 import type { Collection, Product } from '../../lib/data/types';
 import { selectMosaicProducts } from '../../lib/home/homeHelpers';
-import { SplitHeadline, TileIn } from '../../lib/motion';
-import { PriceTag, ProductCover, TagPill } from '../primitives';
+import { useLanguage } from '../../lib/i18n/LanguageProvider';
+import { ProductCover, useToast } from '../primitives';
 
 export interface HomeStartHereMosaicProps {
   featured: Product[];
@@ -12,173 +14,181 @@ export interface HomeStartHereMosaicProps {
   collectionsById: Map<string, Collection>;
 }
 
-const MOSAIC_BG: Record<string, string> = {
-  'tint-peach': 'bg-peach',
-  'tint-butter': 'bg-butter',
-  'tint-lilac': 'bg-lilac',
-  'tint-rose': 'bg-rose',
-  stone: 'bg-stone',
-};
-
 /**
- * Section 5 — "Start here." (Nest "Top Product" staggered asymmetric mosaic of 4 featured products).
- * Each tall tinted tile holds the cover filling the frame with a bottom overlay bar showing
- * price left + dark round arrow right -> /products/:slug.
- * Returns null cleanly when no published products exist (avoiding empty dead tiles or fake items).
+ * Section 2 — Quiet Luxury Horizontal Exhibition Shelf:
+ * Swipeable edge-to-edge card shelf on mobile, refined chevron glide controls on desktop.
+ * Crisp #FFFFFF surfaces framed in #EAE7E1 borders with #6D001A discipline callouts.
  */
 export function HomeStartHereMosaic({
   featured,
   allProducts,
   collectionsById,
 }: HomeStartHereMosaicProps) {
-  const items = selectMosaicProducts(featured, allProducts, 4);
+  const { addToCart, removeFromCart, isInCart, isOwnedProduct, setCartOpen } = useCart();
+  const { t } = useLanguage();
+  const { toast } = useToast();
+  const railRef = useRef<HTMLDivElement>(null);
+
+  const items = selectMosaicProducts(featured, allProducts, 6);
   if (items.length === 0) return null;
 
-  const renderMosaicTile = (
-    product: Product,
-    index: number,
-    heightClass: string
-  ) => {
-    const col = product.collection_id
-      ? collectionsById.get(product.collection_id) ?? null
-      : null;
-    const tint = accentToTileVariant(col?.accent);
-    const bgClass = MOSAIC_BG[tint] ?? 'bg-stone';
-
-    return (
-      <TileIn key={product.id} index={index}>
-        <Link
-          to={`/products/${product.slug}`}
-          viewTransition
-          className={`group relative block rounded-[28px] lg:rounded-[32px] ${bgClass} border border-ink/[0.08] hover:border-ink/25 transition-[border-color] duration-200 overflow-hidden kv-press ${heightClass}`}
-        >
-          {/* Full-bleed cover */}
-          <div className="w-full h-full">
-            <ProductCover
-              product={product}
-              collection={col}
-              ratio="4/5"
-              size="md"
-              overlaySafe
-              className="!rounded-none w-full h-full"
-            />
-          </div>
-
-          {/* Subtle top-left collection pill */}
-          {col && (
-            <div className="absolute top-3.5 left-3.5 z-10 pointer-events-none">
-              <TagPill className="bg-surface/95">{col.name}</TagPill>
-            </div>
-          )}
-
-          {/* Bottom floating overlay bar: price left + dark round arrow right */}
-          <div className="absolute inset-x-3 bottom-3 z-10">
-            <div className="flex items-center justify-between gap-2.5 pl-4 pr-1.5 py-1.5 rounded-full bg-surface/95 backdrop-blur-sm border border-ink/10 shadow-[0_8px_24px_rgba(17,17,17,0.08)]">
-              <div className="min-w-0 flex items-center gap-2.5">
-                <PriceTag
-                  cents={product.price_cents}
-                  className="text-sm sm:text-[15px] font-semibold text-ink shrink-0"
-                />
-                <span className="text-xs sm:text-sm text-ink-2 truncate hidden sm:inline">
-                  {product.name}
-                </span>
-              </div>
-              <span
-                aria-hidden="true"
-                className="w-9 h-9 rounded-full bg-ink text-white inline-flex items-center justify-center shrink-0 transition-transform duration-200 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
-              >
-                <ArrowRight size={16} strokeWidth={1.75} />
-              </span>
-            </div>
-          </div>
-        </Link>
-      </TileIn>
-    );
+  const scrollRail = (direction: -1 | 1) => {
+    const el = railRef.current;
+    if (!el) return;
+    const distance = Math.min(el.clientWidth * 0.8, 440);
+    el.scrollBy({ left: direction * distance, behavior: 'smooth' });
   };
 
-  const [p1, p2, p3, p4] = items;
+  const handleQuickAdd = (prod: Product, e: MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (isOwnedProduct(prod.id)) {
+      toast({
+        title: 'Already in your library',
+        description: 'Open Account to download your files anytime.',
+      });
+      return;
+    }
+    if (isInCart(prod.id)) {
+      setCartOpen(true);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    addToCart(prod, false, {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    });
+    toast({
+      title: `Added ${prod.name}`,
+      description: '1 licence · Lifetime access',
+      tone: 'success',
+      undoLabel: 'Undo',
+      onUndo: () => removeFromCart(prod.id),
+    });
+  };
 
   return (
-    <section aria-labelledby="home-start-here-heading" className="flex flex-col gap-6">
-      {/* Mobile/Tablet Header (on desktop, sits integrated inside column 3 like Nest) */}
-      <div className="flex lg:hidden items-end justify-between gap-4 flex-wrap">
-        <div>
-          <span className="type-label text-ink-2">Featured</span>
-          <SplitHeadline
-            as="h2"
-            immediate={false}
-            text="Start *here.*"
-            className="type-h2 font-semibold text-ink mt-1.5"
-          />
-          <p className="type-body text-ink-2 mt-1.5">Four places to begin.</p>
-        </div>
-        <Link
-          to="/shop"
-          viewTransition
-          className="inline-flex items-center gap-2 text-sm font-medium text-ink hover:text-brand-deep transition-colors min-h-[44px]"
+    <section aria-labelledby="home-latest-heading" className="flex flex-col gap-6 sm:gap-8 overflow-x-clip">
+      {/* Editorial Two-Tone Shelf Headline + Desktop Glide Controls */}
+      <div className="kv-container flex items-end justify-between gap-4">
+        <h2
+          id="home-latest-heading"
+          className="font-display font-semibold text-[30px] sm:text-[40px] lg:text-[46px] tracking-[-0.02em] leading-[1.06] text-ink max-w-[26ch]"
         >
-          <span>Browse shop</span>
-          <ArrowUpRight size={16} strokeWidth={1.75} />
-        </Link>
+          {t('home.latestEyebrow')}.{' '}
+          <span className="italic font-medium text-ink-2">{t('home.latestTitle')}</span>
+        </h2>
+
+        <div className="hidden md:flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => scrollRail(-1)}
+            aria-label="Scroll editions left"
+            className="w-10 h-10 rounded-full bg-surface border border-line hover:border-brand/40 text-ink-2 hover:text-brand inline-flex items-center justify-center transition-colors cursor-pointer kv-press"
+          >
+            <ChevronLeft size={18} strokeWidth={1.8} />
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollRail(1)}
+            aria-label="Scroll editions right"
+            className="w-10 h-10 rounded-full bg-surface border border-line hover:border-brand/40 text-ink-2 hover:text-brand inline-flex items-center justify-center transition-colors cursor-pointer kv-press"
+          >
+            <ChevronRight size={18} strokeWidth={1.8} />
+          </button>
+        </div>
       </div>
 
-      {/* Desktop Asymmetric 3-Column Staggered Mosaic (Nest pattern) */}
-      <div className="hidden lg:grid lg:grid-cols-12 gap-4 items-start">
-        {/* Column 1: offset lower, tall vertical tile */}
-        <div className="col-span-4 mt-16 flex flex-col gap-4">
-          {p1 && renderMosaicTile(p1, 0, 'aspect-[4/5]')}
-        </div>
+      {/* Horizontal Edge-Aligned Exhibition Rail */}
+      <div
+        ref={railRef}
+        className="flex items-stretch gap-4 sm:gap-6 overflow-x-auto kv-scroll-snap px-5 sm:px-8 lg:px-[max(44px,calc((100vw-1320px)/2+44px))] pb-4 pt-1"
+      >
+        {items.map((prod, idx) => {
+          const col = prod.collection_id ? collectionsById.get(prod.collection_id) ?? null : null;
+          const inCart = isInCart(prod.id);
 
-        {/* Column 2: two stacked vertical tiles */}
-        <div className="col-span-4 flex flex-col gap-4">
-          {p2 && renderMosaicTile(p2, 1, 'aspect-[4/5]')}
-          {p3 && renderMosaicTile(p3, 2, 'aspect-[4/4.2]')}
-        </div>
-
-        {/* Column 3: editorial heading block above product 4 */}
-        <div className="col-span-4 flex flex-col gap-6">
-          <div className="pt-4 px-2 flex flex-col gap-3">
-            <span className="type-label text-ink-2">Featured picks</span>
-            <h2
-              id="home-start-here-heading"
-              className="type-h1 font-semibold text-ink tracking-tight leading-[1.08]"
+          return (
+            <article
+              key={prod.id}
+              className="group snap-start shrink-0 w-[82vw] max-w-[350px] sm:w-[372px] lg:w-[400px] rounded-[18px] bg-surface border border-line hover:border-line-strong shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-float)] hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-hidden flex flex-col justify-between"
             >
-              Start <span className="font-accent-serif font-normal text-brand-deep">here.</span>
-            </h2>
-            <p className="type-body text-ink-2 max-w-[28ch]">
-              Four places to begin. Open any system to inspect what is inside before you buy.
-            </p>
-            <div className="pt-1">
-              <Link
-                to="/shop"
-                viewTransition
-                className="group inline-flex items-center gap-2.5 pl-4 pr-1.5 py-1.5 min-h-[44px] rounded-full bg-surface border border-line hover:border-ink text-sm font-medium text-ink transition-colors kv-press"
-              >
-                <span>Open the shop</span>
-                <span
-                  aria-hidden="true"
-                  className="w-8 h-8 rounded-full bg-ink text-white inline-flex items-center justify-center"
+              {/* Top Editorial Copy Header */}
+              <div className="p-6 sm:p-7 pb-5 flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.1em] text-brand">
+                    {col?.name || 'Kinvai Edition'}
+                  </span>
+                  <span className="font-mono text-[10.5px] text-ink-2">
+                    {prod.file_formats.slice(0, 2).join(' · ')}
+                  </span>
+                </div>
+
+                <Link
+                  to={`/products/${prod.slug}`}
+                  viewTransition
+                  className="font-display text-[25px] sm:text-[27px] font-semibold tracking-[-0.015em] leading-[1.1] text-ink group-hover:text-brand transition-colors line-clamp-2 mt-0.5"
                 >
-                  <ArrowUpRight size={16} strokeWidth={1.75} className="kv-arrow-icon" />
-                </span>
+                  {prod.name}
+                </Link>
+
+                {prod.tagline && (
+                  <p className="text-[13.5px] text-ink-2 line-clamp-2 leading-relaxed mt-0.5">
+                    {prod.tagline}
+                  </p>
+                )}
+
+                <div className="flex items-center justify-between gap-3 pt-3.5 mt-1 border-t border-line/70">
+                  <span className="text-[15px] font-semibold text-ink tabular-nums">
+                    {formatPrice(prod.price_cents)}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={(e) => handleQuickAdd(prod, e)}
+                    className={`inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-[12.5px] font-medium transition-colors cursor-pointer kv-press ${
+                      inCart
+                        ? 'bg-stone text-ink border border-line-strong'
+                        : 'bg-ink text-white hover:bg-brand'
+                    }`}
+                  >
+                    {inCart ? (
+                      <>
+                        <Check size={13} strokeWidth={2.2} className="text-success" />
+                        <span>{t('card.inBag')}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus size={13} strokeWidth={2.2} />
+                        <span>{t('card.addToBag')}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Bottom Full-Bleed Studio Photograph */}
+              <Link
+                to={`/products/${prod.slug}`}
+                viewTransition
+                tabIndex={-1}
+                aria-hidden="true"
+                className="block overflow-hidden bg-stone border-t border-line/60"
+              >
+                <div className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]">
+                  <ProductCover
+                    product={prod}
+                    collection={col}
+                    ratio="4/3"
+                    size="md"
+                    priority={idx < 3}
+                    className="rounded-none"
+                  />
+                </div>
               </Link>
-            </div>
-          </div>
-
-          {p4 && renderMosaicTile(p4, 3, 'aspect-[4/5]')}
-        </div>
-      </div>
-
-      {/* Mobile/Tablet 2-Column Staggered Grid */}
-      <div className="grid lg:hidden grid-cols-2 gap-3 sm:gap-4 items-start">
-        <div className="flex flex-col gap-3 sm:gap-4">
-          {p1 && renderMosaicTile(p1, 0, 'aspect-[4/5]')}
-          {p3 && renderMosaicTile(p3, 2, 'aspect-[4/5]')}
-        </div>
-        <div className="flex flex-col gap-3 sm:gap-4 mt-6">
-          {p2 && renderMosaicTile(p2, 1, 'aspect-[4/5]')}
-          {p4 && renderMosaicTile(p4, 3, 'aspect-[4/5]')}
-        </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );

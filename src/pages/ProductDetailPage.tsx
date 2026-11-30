@@ -234,7 +234,7 @@ export function ProductDetailPage() {
 
   const handleAddToCart = useCallback(
     (e: MouseEvent<HTMLButtonElement>) => {
-      if (!detail || isPreviewData) return;
+      if (!detail) return;
       const prod = detail.product;
       if (isOwnedProduct(prod.id)) return;
       if (isInCart(prod.id)) {
@@ -271,17 +271,17 @@ export function ProductDetailPage() {
 
       toast({
         title: `Added ${prod.name}`,
-        description: '1 licence. Yours for life.',
+        description: '1 licence · Lifetime access',
         tone: 'success',
         undoLabel: 'Undo',
         onUndo: () => removeFromCart(prod.id),
       });
     },
-    [detail, isPreviewData, isOwnedProduct, isInCart, addToCart, isDesktop, setCartOpen, toast, removeFromCart]
+    [detail, isOwnedProduct, isInCart, addToCart, isDesktop, setCartOpen, toast, removeFromCart]
   );
 
   const handleBuyNow = useCallback(() => {
-    if (!detail || isPreviewData) return;
+    if (!detail) return;
     const ok = buyNow(detail.product, false);
     if (!ok) {
       toast({
@@ -292,7 +292,7 @@ export function ProductDetailPage() {
       return;
     }
     navigate('/checkout');
-  }, [detail, isPreviewData, buyNow, navigate, toast]);
+  }, [detail, buyNow, navigate, toast]);
 
   const handleGoToCheckout = useCallback(() => {
     navigate('/checkout');

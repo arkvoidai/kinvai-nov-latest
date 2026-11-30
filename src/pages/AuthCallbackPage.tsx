@@ -57,6 +57,22 @@ export function AuthCallbackPage() {
 
     const code = searchParams.get('code');
 
+    const completeNavigation = () => {
+      if (typeof window !== 'undefined' && window.opener && window.opener !== window) {
+        try {
+          window.opener.postMessage(
+            { type: 'OAUTH_AUTH_SUCCESS', provider: 'supabase', next: safeNext },
+            window.location.origin
+          );
+        } catch {
+          // ignore cross-origin postMessage restrictions
+        }
+        window.close();
+        return;
+      }
+      navigate(safeNext, { replace: true });
+    };
+
     const finishAuth = async () => {
       try {
         // First check if detectSessionInUrl already completed the PKCE exchange
@@ -64,7 +80,7 @@ export function AuthCallbackPage() {
         if (!active) return;
 
         if (existing.data.session) {
-          navigate(safeNext, { replace: true });
+          completeNavigation();
           return;
         }
 
@@ -76,7 +92,7 @@ export function AuthCallbackPage() {
             const afterRace = await client.auth.getSession();
             if (!active) return;
             if (afterRace.data.session) {
-              navigate(safeNext, { replace: true });
+              completeNavigation();
               return;
             }
             const friendly = mapOAuthCallbackError({
@@ -91,7 +107,7 @@ export function AuthCallbackPage() {
             );
             return;
           }
-          navigate(safeNext, { replace: true });
+          completeNavigation();
           return;
         }
 

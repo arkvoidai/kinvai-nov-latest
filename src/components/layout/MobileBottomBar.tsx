@@ -2,30 +2,25 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Heart, Home, Search, Store, User } from 'lucide-react';
 import { useCart } from '../../lib/cart/CartProvider';
+import { useLanguage } from '../../lib/i18n/LanguageProvider';
 
 interface TabDef {
   id: 'home' | 'shop' | 'search' | 'saved' | 'account';
-  label: string;
+  labelKey: string;
 }
 
 const TABS: TabDef[] = [
-  { id: 'home', label: 'Home' },
-  { id: 'shop', label: 'Shop' },
-  { id: 'search', label: 'Search' },
-  { id: 'saved', label: 'Saved' },
-  { id: 'account', label: 'Account' },
+  { id: 'home', labelKey: 'Home' },
+  { id: 'shop', labelKey: 'nav.store' },
+  { id: 'search', labelKey: 'nav.search' },
+  { id: 'saved', labelKey: 'nav.saved' },
+  { id: 'account', labelKey: 'Account' },
 ];
 
-/**
- * Mobile (<1024px) fixed bottom tab bar (64px + safe-area).
- * - Home, Shop, Search, Saved, Account with Lucide icons + visible 11px labels.
- * - Sliding active pill indicator (transform only).
- * - Hides on scroll down, returns on scroll up (8px threshold).
- * - Completely omitted on /products/:slug where the sticky buy bar replaces it.
- */
 export function MobileBottomBar() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const {
     savedIds,
     commandSearchOpen,
@@ -36,7 +31,6 @@ export function MobileBottomBar() {
   const [hidden, setHidden] = useState(false);
   const lastYRef = useRef(0);
 
-  // Never render on product detail pages — sticky buy bar replaces bottom navigation there
   const isProductDetail = pathname.startsWith('/products/') && pathname.length > '/products/'.length;
 
   useEffect(() => {
@@ -116,18 +110,17 @@ export function MobileBottomBar() {
         hidden ? 'translate-y-[120%]' : 'translate-y-0'
       }`}
     >
-      <div className="pointer-events-auto relative mx-auto max-w-[460px] h-16 rounded-full bg-surface/95 backdrop-blur-md border border-line shadow-[var(--shadow-float)] p-1.5 grid grid-cols-5 items-center">
-        {/* Sliding active pill indicator (transform only) */}
+      <div className="pointer-events-auto relative mx-auto max-w-[420px] h-[60px] rounded-full bg-surface/94 backdrop-blur-2xl border border-line shadow-[0_14px_38px_rgba(17,17,17,0.10)] p-1 grid grid-cols-5 items-center">
         <div
           aria-hidden="true"
-          className="absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-12px)/5)] rounded-full bg-ink transition-transform duration-250 ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-reduce:transition-none pointer-events-none"
+          className="absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/5)] rounded-full bg-brand-soft transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none pointer-events-none"
           style={{ transform: `translateX(${activeIndex * 100}%)` }}
         />
 
         {TABS.map((tab, idx) => {
           const isActive = idx === activeIndex;
-          const iconClass = isActive ? 'text-white' : 'text-ink-2';
-          const labelClass = isActive ? 'text-white' : 'text-ink-2';
+          const colorClass = isActive ? 'text-brand' : 'text-ink-2';
+          const label = tab.labelKey.includes('.') ? t(tab.labelKey) : tab.labelKey;
 
           return (
             <button
@@ -135,35 +128,35 @@ export function MobileBottomBar() {
               type="button"
               onClick={() => handleTabPress(tab.id)}
               aria-current={isActive ? 'page' : undefined}
-              className="relative z-10 flex flex-col items-center justify-center gap-1 h-full min-h-[48px] rounded-full cursor-pointer kv-press"
+              className="relative z-10 flex flex-col items-center justify-center gap-0.5 h-full min-h-[44px] rounded-full cursor-pointer kv-press"
             >
               <span className="relative inline-flex items-center justify-center">
                 {tab.id === 'home' && (
-                  <Home size={20} strokeWidth={1.75} className={iconClass} aria-hidden="true" />
+                  <Home size={18} strokeWidth={isActive ? 2.1 : 1.7} className={colorClass} aria-hidden="true" />
                 )}
                 {tab.id === 'shop' && (
-                  <Store size={20} strokeWidth={1.75} className={iconClass} aria-hidden="true" />
+                  <Store size={18} strokeWidth={isActive ? 2.1 : 1.7} className={colorClass} aria-hidden="true" />
                 )}
                 {tab.id === 'search' && (
-                  <Search size={20} strokeWidth={1.75} className={iconClass} aria-hidden="true" />
+                  <Search size={18} strokeWidth={isActive ? 2.1 : 1.7} className={colorClass} aria-hidden="true" />
                 )}
                 {tab.id === 'saved' && (
-                  <Heart size={20} strokeWidth={1.75} className={iconClass} aria-hidden="true" />
+                  <Heart size={18} strokeWidth={isActive ? 2.1 : 1.7} className={colorClass} aria-hidden="true" />
                 )}
                 {tab.id === 'account' && (
-                  <User size={20} strokeWidth={1.75} className={iconClass} aria-hidden="true" />
+                  <User size={18} strokeWidth={isActive ? 2.1 : 1.7} className={colorClass} aria-hidden="true" />
                 )}
                 {tab.id === 'saved' && savedIds.length > 0 && (
                   <span
                     aria-hidden="true"
-                    className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-brand text-white font-mono text-[10px] font-medium leading-none inline-flex items-center justify-center tabular-nums"
+                    className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-1 rounded-full bg-brand text-white font-mono text-[8.5px] font-semibold leading-none inline-flex items-center justify-center tabular-nums"
                   >
                     {savedIds.length > 9 ? '9+' : savedIds.length}
                   </span>
                 )}
               </span>
-              <span className={`text-[11px] font-medium leading-none ${labelClass}`}>
-                {tab.label}
+              <span className={`text-[10px] font-medium leading-none truncate max-w-[64px] ${colorClass}`}>
+                {label}
               </span>
             </button>
           );

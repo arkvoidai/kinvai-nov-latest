@@ -5,6 +5,7 @@ import path from 'node:path';
 import { getPublicServerConfig, serializePublicConfigScript } from './lib/config.ts';
 import { createRateLimitMiddleware } from './lib/rateLimit.ts';
 import { adminImageRouter } from './routes/adminImage.ts';
+import { authRouter } from './routes/auth.ts';
 import { downloadsRouter } from './routes/downloads.ts';
 import { formsRouter } from './routes/forms.ts';
 import { healthRouter } from './routes/health.ts';
@@ -188,6 +189,7 @@ export async function createApp(): Promise<Express> {
   app.use(seoRouter);
 
   // API route modules
+  app.use('/api/auth', authRouter);
   app.use('/api/payments', paymentsRouter);
   app.use('/api/download', downloadsRouter);
   app.use('/api/downloads', downloadsRouter);

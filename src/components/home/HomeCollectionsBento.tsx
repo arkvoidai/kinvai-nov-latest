@@ -1,272 +1,155 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
-import { accentToTileVariant } from '../../lib/data/format';
+import { ChevronRight } from 'lucide-react';
 import { SEED_COLLECTIONS } from '../../lib/data/seed';
 import type { Collection, Product } from '../../lib/data/types';
 import { orderCanonicalCollections } from '../../lib/home/homeHelpers';
-import { SplitHeadline, TileIn } from '../../lib/motion';
-import { CoverStack, TagPill } from '../primitives';
+import { useLanguage } from '../../lib/i18n/LanguageProvider';
+import { getStudioImageForCollection } from '../../lib/media/studioAssets';
+import { TileIn } from '../../lib/motion';
 
 export interface HomeCollectionsBentoProps {
   collections: Collection[];
   products: Product[];
 }
 
-const BENTO_BG: Record<string, string> = {
-  'tint-peach': 'bg-peach',
-  'tint-butter': 'bg-butter',
-  'tint-lilac': 'bg-lilac',
-  'tint-rose': 'bg-rose',
-  stone: 'bg-stone',
-};
-
-const COLLECTION_HEADLINES: Record<string, string> = {
-  'run-the-shop': 'Operate with calm spreadsheets & launch systems.',
-  'make-the-thing': 'Pre-production blueprints for consistent output.',
-  'build-the-world': 'Reference binders for deep fiction & campaigns.',
-  'ship-the-interface': 'Clean interface kits built to ship fast.',
+const BILLBOARD_COPY: Record<string, { headline: string; sub: string; surface: string }> = {
+  'run-the-shop': {
+    headline: 'Commerce, calibrated.',
+    sub: 'Launch playbooks, margin models, and SKU control systems.',
+    surface: 'bg-surface',
+  },
+  'make-the-thing': {
+    headline: 'Production, directed.',
+    sub: 'Documentary scripts, storyboards, and repeatable brand sheets.',
+    surface: 'bg-stone',
+  },
+  'build-the-world': {
+    headline: 'Worlds, architected.',
+    sub: 'Cartographic atlases, factions, and deep campaign binders.',
+    surface: 'bg-stone',
+  },
+  'ship-the-interface': {
+    headline: 'Interfaces, engineered.',
+    sub: 'Modular Figma systems, grids, and vector component kits.',
+    surface: 'bg-surface',
+  },
 };
 
 /**
- * Section 4 — Four ways to get a head start (Collections Bento):
- * - Desktop: 12-col asymmetric bento (Run the Shop 6x2 peach, Make the Thing 6 butter,
- *   Build the World 3 lilac, Ship the Interface 3 rose). Fine-pointer hover spreads CoverStack by 8px.
- * - Mobile: horizontal snap rail with 85% wide peeking cards + interactive pagination dots.
+ * Section 3 — Quiet Luxury Two-Up Discipline Lookbook Plates:
+ * Tailored side-by-side editorial billboards alternating Pure White and Warm Silk Limestone.
  */
 export function HomeCollectionsBento({ collections, products }: HomeCollectionsBentoProps) {
-  const railRef = useRef<HTMLDivElement>(null);
-  const [mobileDot, setMobileDot] = useState(0);
+  const { t } = useLanguage();
 
   const ordered = useMemo(() => {
     const src = collections.length > 0 ? collections : SEED_COLLECTIONS;
     return orderCanonicalCollections(src).slice(0, 4);
   }, [collections]);
 
-  const productsByCollection = useMemo(() => {
-    const map = new Map<string, Product[]>();
+  const countsByCollection = useMemo(() => {
+    const map = new Map<string, number>();
     for (const p of products) {
       if (!p.collection_id) continue;
-      const arr = map.get(p.collection_id) ?? [];
-      arr.push(p);
-      map.set(p.collection_id, arr);
+      map.set(p.collection_id, (map.get(p.collection_id) ?? 0) + 1);
     }
     return map;
   }, [products]);
 
-  useEffect(() => {
-    const rail = railRef.current;
-    if (!rail) return;
-    let rafId = 0;
-
-    const onScroll = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        const left = rail.scrollLeft;
-        let closest = 0;
-        let best = Number.POSITIVE_INFINITY;
-        Array.from(rail.children).forEach((child, idx) => {
-          const el = child as HTMLElement;
-          const dist = Math.abs(el.offsetLeft - left);
-          if (dist < best) {
-            best = dist;
-            closest = idx;
-          }
-        });
-        setMobileDot(closest);
-      });
-    };
-
-    rail.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(rafId);
-      rail.removeEventListener('scroll', onScroll);
-    };
-  }, []);
-
-  const scrollMobileTo = (index: number) => {
-    const rail = railRef.current;
-    if (!rail) return;
-    const child = rail.children[index] as HTMLElement | undefined;
-    if (child) {
-      rail.scrollTo({ left: child.offsetLeft, behavior: 'smooth' });
-      setMobileDot(index);
-    }
-  };
-
-  const renderTileInner = (col: Collection, idx: number, large: boolean, compact: boolean) => {
-    const tint = accentToTileVariant(col.accent);
-    const bgClass = BENTO_BG[tint] ?? 'bg-stone';
-    const colProducts = productsByCollection.get(col.id) ?? [];
-    const headline = COLLECTION_HEADLINES[col.slug] ?? col.name;
-    const countText =
-      colProducts.length > 0
-        ? `${colProducts.length} ${colProducts.length === 1 ? 'system' : 'systems'}`
-        : null;
-
-    return (
-      <Link
-        to={`/collections/${col.slug}`}
-        viewTransition
-        className={`group/bento group/stack relative flex flex-col justify-between rounded-[28px] lg:rounded-[32px] ${bgClass} border border-ink/[0.07] hover:border-ink/25 transition-[border-color] duration-200 overflow-hidden h-full kv-press ${
-          large ? 'p-6 sm:p-8 lg:p-9 min-h-[380px] lg:min-h-[560px]' : compact ? 'p-5 sm:p-6 min-h-[290px]' : 'p-6 sm:p-7 min-h-[290px]'
-        }`}
-      >
-        {/* Top Row: TagPill + optional system count + Round Arrow */}
-        <div className="flex items-start justify-between gap-3 relative z-10">
-          <div className="flex flex-wrap items-center gap-2">
-            <TagPill className="bg-surface/95">{col.name}</TagPill>
-            {countText && (
-              <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-2">
-                {countText}
-              </span>
-            )}
-          </div>
-          <span
-            aria-hidden="true"
-            className="w-10 h-10 rounded-full bg-surface text-ink border border-ink/10 inline-flex items-center justify-center shrink-0 group-hover/bento:bg-ink group-hover/bento:text-white transition-colors"
-          >
-            <ArrowUpRight size={18} strokeWidth={1.75} className="kv-arrow-icon" />
-          </span>
-        </div>
-
-        {/* Middle/Bottom Content + CoverStack anchored lower-right */}
-        <div
-          className={`relative z-10 mt-5 flex flex-col justify-between gap-6 flex-1 ${
-            !compact && !large ? 'sm:flex-row sm:items-end' : ''
-          }`}
-        >
-          <div className={`flex flex-col gap-2.5 ${!compact && !large ? 'sm:max-w-[56%]' : 'max-w-[30ch]'}`}>
-            <h3
-              className={`font-semibold text-ink tracking-tight leading-snug ${
-                large ? 'type-h2' : 'type-h3'
-              }`}
-            >
-              {headline}
-            </h3>
-            {col.tagline && (
-              <p className="text-sm text-ink-2 line-clamp-2 leading-relaxed">{col.tagline}</p>
-            )}
-          </div>
-
-          {/* Lower-right CoverStack with fine-pointer hover 8px spread, or structured Swiss specimen */}
-          {colProducts.length > 0 ? (
-            <div
-              className={`mt-auto self-end shrink-0 transition-transform duration-300 ease-out motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover/bento:-translate-y-2 ${
-                large ? 'w-[220px] sm:w-[250px]' : compact ? 'w-[150px]' : 'w-[180px]'
-              }`}
-            >
-              <CoverStack
-                products={colProducts.slice(0, 3)}
-                collection={col}
-                size="sm"
-                className="!py-1 !px-3"
-              />
-            </div>
-          ) : large ? (
-            <div className="mt-auto w-full rounded-[22px] bg-surface/80 border border-ink/[0.08] p-5 sm:p-6 flex flex-col justify-between gap-5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-2">
-                  Shelf 0{idx + 1} · {col.name}
-                </span>
-                <span className="w-2 h-2 rounded-full bg-brand shrink-0" aria-hidden="true" />
-              </div>
-              {col.story && (
-                <p className="text-sm text-ink leading-relaxed max-w-[44ch]">{col.story}</p>
-              )}
-              <div className="pt-3 border-t border-ink/10 flex items-center justify-between gap-2 text-xs font-mono uppercase tracking-[0.06em] text-ink-2">
-                <span>Instant download · 1 licence</span>
-                <span className="text-ink font-semibold">0{idx + 1}</span>
-              </div>
-            </div>
-          ) : (
-            <div
-              aria-hidden="true"
-              className="mt-auto self-end flex items-end justify-end gap-2 pt-3"
-            >
-              <span className="font-mono text-5xl font-semibold text-ink/[0.15] leading-none select-none">
-                0{idx + 1}
-              </span>
-              <span className="w-2.5 h-2.5 rounded-full bg-brand mb-1.5" />
-            </div>
-          )}
-        </div>
-      </Link>
-    );
-  };
-
-  const gridClasses = [
-    'lg:col-span-6 lg:row-span-2', // Run the Shop (peach, tall)
-    'lg:col-span-6',               // Make the Thing (butter, wide)
-    'lg:col-span-3',               // Build the World (lilac)
-    'lg:col-span-3',               // Ship the Interface (rose)
-  ];
-
   return (
-    <section aria-labelledby="home-collections-heading" className="flex flex-col gap-6">
-      <div className="flex items-end justify-between gap-4 flex-wrap">
-        <div>
-          <span className="type-label text-ink-2">Collections</span>
-          <SplitHeadline
-            id="home-collections-heading"
-            as="h2"
-            immediate={false}
-            text="Four ways to get a *head start.*"
-            className="type-h2 font-semibold text-ink mt-1.5"
-          />
-        </div>
+    <section aria-labelledby="home-collections-heading" className="kv-container flex flex-col gap-7 sm:gap-9">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <h2
+          id="home-collections-heading"
+          className="font-display font-semibold text-[30px] sm:text-[40px] lg:text-[46px] tracking-[-0.02em] leading-[1.06] text-ink"
+        >
+          {t('home.collectionsEyebrow')}.{' '}
+          <span className="italic font-medium text-ink-2">{t('home.collectionsTitle')}</span>
+        </h2>
+
         <Link
           to="/collections"
           viewTransition
-          className="group inline-flex items-center gap-2.5 pl-4 pr-1.5 py-1.5 min-h-[44px] rounded-full bg-surface border border-line hover:border-ink text-sm font-medium text-ink transition-colors kv-press"
+          className="group inline-flex items-center gap-1 text-[14.5px] font-medium text-brand hover:text-brand-deep transition-colors shrink-0"
         >
-          <span>View all</span>
-          <span
-            aria-hidden="true"
-            className="w-8 h-8 rounded-full bg-ink text-white inline-flex items-center justify-center"
-          >
-            <ArrowUpRight size={16} strokeWidth={1.75} className="kv-arrow-icon" />
-          </span>
+          <span>{t('home.collectionsLink')}</span>
+          <ChevronRight size={16} strokeWidth={1.9} className="kv-arrow-icon" aria-hidden="true" />
         </Link>
       </div>
 
-      {/* Desktop Asymmetric 12-Col Bento */}
-      <div className="hidden lg:grid lg:grid-cols-12 gap-4">
-        {ordered.map((col, idx) => (
-          <TileIn key={col.slug} index={idx} className={gridClasses[idx] ?? 'lg:col-span-3'}>
-            {renderTileInner(col, idx, idx === 0, idx >= 2)}
-          </TileIn>
-        ))}
-      </div>
+      {/* Two-Up Tailored Quiet Luxury Lookbook Plates */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+        {ordered.map((col, idx) => {
+          const count = countsByCollection.get(col.id) ?? 0;
+          const studioImg = getStudioImageForCollection(col.slug);
+          const copy = BILLBOARD_COPY[col.slug] ?? {
+            headline: col.name,
+            sub: col.tagline ?? '',
+            surface: 'bg-surface',
+          };
 
-      {/* Mobile & Tablet Horizontal Snap Rail (85% wide peeking cards + dots) */}
-      <div className="lg:hidden flex flex-col gap-4">
-        <div
-          ref={railRef}
-          className="kv-scroll-snap flex gap-3 overflow-x-auto pb-1 -mx-4 px-4 sm:-mx-6 sm:px-6"
-        >
-          {ordered.map((col, idx) => (
-            <div key={col.slug} className="w-[85%] sm:w-[62%] shrink-0 snap-start">
-              {renderTileInner(col, idx, false, false)}
-            </div>
-          ))}
-        </div>
+          return (
+            <TileIn key={col.slug} index={idx}>
+              <div
+                className={`group relative flex flex-col justify-between overflow-hidden rounded-[18px] sm:rounded-[20px] ${copy.surface} border border-line shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-float)] hover:border-line-strong transition-all duration-300 h-full`}
+              >
+                {/* Editorial Top Typography Lockup */}
+                <div className="px-6 pt-8 pb-6 sm:px-10 sm:pt-10 sm:pb-7 flex flex-col items-center text-center gap-2.5">
+                  <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-brand">
+                    {col.name}
+                    {count > 0 ? ` · ${count} Editions` : ''}
+                  </span>
 
-        <div className="flex items-center justify-center gap-2" role="tablist" aria-label="Collection slides">
-          {ordered.map((col, idx) => (
-            <button
-              key={col.slug}
-              type="button"
-              role="tab"
-              aria-selected={idx === mobileDot}
-              aria-label={`Show ${col.name}`}
-              onClick={() => scrollMobileTo(idx)}
-              className={`h-2 rounded-full transition-all cursor-pointer ${
-                idx === mobileDot ? 'w-7 bg-ink' : 'w-2 bg-line-strong hover:bg-ink-2'
-              }`}
-            />
-          ))}
-        </div>
+                  <h3 className="font-display font-semibold text-[32px] sm:text-[40px] tracking-[-0.02em] leading-[1.04] text-ink">
+                    {copy.headline}
+                  </h3>
+
+                  <p className="text-[14.5px] sm:text-[15px] text-ink-2 max-w-[34ch] leading-relaxed">
+                    {copy.sub}
+                  </p>
+
+                  <div className="mt-3 flex items-center justify-center gap-4">
+                    <Link
+                      to={`/collections/${col.slug}`}
+                      viewTransition
+                      className="inline-flex items-center justify-center h-9 px-5 rounded-full bg-ink text-white hover:bg-brand text-[13px] font-medium transition-colors kv-press"
+                    >
+                      Explore
+                    </Link>
+                    <Link
+                      to={`/shop?collection=${col.slug}`}
+                      viewTransition
+                      className="inline-flex items-center gap-0.5 text-[13.5px] font-medium text-brand hover:text-brand-deep transition-colors"
+                    >
+                      <span>Shop all</span>
+                      <ChevronRight size={15} strokeWidth={1.9} className="kv-arrow-icon" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Edge-to-Edge Studio Photography */}
+                {studioImg && (
+                  <Link
+                    to={`/collections/${col.slug}`}
+                    viewTransition
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    className="block overflow-hidden aspect-[16/10] w-full bg-stone border-t border-line/60"
+                  >
+                    <img
+                      src={studioImg}
+                      alt={col.name}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                    />
+                  </Link>
+                )}
+              </div>
+            </TileIn>
+          );
+        })}
       </div>
     </section>
   );

@@ -1,102 +1,93 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
-import { SplitHeadline, TileIn } from '../../lib/motion';
+import { ChevronRight, Download, Infinity as InfinityIcon, Layers, ShieldCheck } from 'lucide-react';
+import { useLanguage } from '../../lib/i18n/LanguageProvider';
+import { Button } from '../primitives';
 
-interface StandardPromise {
-  num: string;
-  headline: string;
-  detail: string;
-}
-
-const STANDARD_PROMISES: StandardPromise[] = [
+const DIFFERENCE_CARDS = [
   {
-    num: '01',
-    // OWNER_CONFIRM — listed in /docs/CLAIMS_TO_CONFIRM.md
-    headline: 'Tested on real projects before going on sale.',
-    detail: 'Every formula, layout and checklist runs through real client or operating workflows before release.',
+    accentLead: 'Unlocked native files.',
+    rest: 'Inspect every formula, edit every vector, own your stack.',
+    Icon: Layers,
   },
   {
-    num: '02',
-    // OWNER_CONFIRM — listed in /docs/CLAIMS_TO_CONFIRM.md
-    headline: 'Readable documentation inside every file.',
-    detail: 'Each download opens with clear setup notes, field definitions and a first-hour guide.',
+    accentLead: 'Instant private delivery.',
+    rest: 'Verified checkout opens your library in seconds.',
+    Icon: Download,
   },
   {
-    num: '03',
-    // OWNER_CONFIRM — listed in /docs/CLAIMS_TO_CONFIRM.md
-    headline: 'Clean files — no locked sheets, no watermarks, no bloat.',
-    detail: 'Inspect every cell, customize every layer and adapt the structure directly to your own work.',
+    accentLead: 'Transparent USD pricing.',
+    rest: 'One honest licence per edition. Zero recurring subscriptions.',
+    Icon: ShieldCheck,
   },
   {
-    num: '04',
-    // OWNER_CONFIRM — listed in /docs/CLAIMS_TO_CONFIRM.md
-    headline: 'Lifetime updates to the version you buy.',
-    detail: 'When a purchased system gets fixes or refinements, the updated file appears in your library.',
+    accentLead: 'Perpetual updates.',
+    rest: 'Re-download fresh revisions anytime from your account.',
+    Icon: InfinityIcon,
   },
-];
+] as const;
 
 /**
- * Section 10 — The Kinvai Standard (Inverted Ink Tile, 36px radius).
- * Features H2 "Built like products, not like *downloads.*" and a 2x2 grid with large mono numerals.
+ * Section 5 — Quiet Luxury Craftsmanship Standards & Closing Editorial Invitation
+ * 100% Light Theme: Pure Gallery White (#FFFFFF), Silk Borders (#EAE7E1), Deep Oxblood (#6D001A).
  */
 export function HomeStandardSection() {
+  const { t } = useLanguage();
+
   return (
-    <section
-      aria-labelledby="home-standard-heading"
-      className="rounded-[28px] lg:rounded-[36px] bg-ink text-page p-6 sm:p-10 lg:p-14"
-    >
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 lg:pb-10 border-b border-white/12">
-        <div className="flex flex-col gap-3">
-          <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-white/65">
-            <span className="w-1.5 h-1.5 rounded-full bg-brand" aria-hidden="true" />
-            The Kinvai standard
-          </span>
-          <SplitHeadline
-            id="home-standard-heading"
-            as="h2"
-            immediate={false}
-            text="Built like products, not like *downloads.*"
-            className="type-h1 font-semibold text-page max-w-[18ch] leading-[1.08]"
-          />
-        </div>
+    <section aria-labelledby="home-standard-heading" className="flex flex-col gap-7 sm:gap-9 overflow-x-clip">
+      <div className="kv-container flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <h2
+          id="home-standard-heading"
+          className="font-display font-semibold text-[30px] sm:text-[40px] lg:text-[46px] tracking-[-0.02em] leading-[1.06] text-ink max-w-[26ch]"
+        >
+          {t('home.standardEyebrow')}.{' '}
+          <span className="italic font-medium text-ink-2">{t('home.standardTitle')}</span>
+        </h2>
 
         <Link
           to="/licence"
           viewTransition
-          className="group inline-flex items-center gap-2.5 pl-4 pr-1.5 py-1.5 min-h-[44px] rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-sm font-medium text-page transition-colors self-start lg:self-end kv-press"
+          className="group inline-flex items-center gap-1 text-[14.5px] font-medium text-brand hover:text-brand-deep transition-colors shrink-0"
         >
-          <span>Read the licence</span>
-          <span
-            aria-hidden="true"
-            className="w-8 h-8 rounded-full bg-page text-ink inline-flex items-center justify-center"
-          >
-            <ArrowUpRight size={16} strokeWidth={1.75} className="kv-arrow-icon" />
-          </span>
+          <span>{t('home.standardCtaSecondary')}</span>
+          <ChevronRight size={16} strokeWidth={1.9} className="kv-arrow-icon" aria-hidden="true" />
         </Link>
       </div>
 
-      <div className="mt-8 lg:mt-10 grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5">
-        {STANDARD_PROMISES.map((item, idx) => (
-          <TileIn key={item.num} index={idx}>
-            <div className="rounded-[24px] bg-white/[0.05] border border-white/10 p-6 sm:p-8 flex flex-col justify-start gap-6 h-full">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-3xl sm:text-4xl font-semibold text-white/30 leading-none tabular-nums">
-                  {item.num}
-                </span>
-                <span className="w-2 h-2 rounded-full bg-brand" aria-hidden="true" />
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <h3 className="text-lg sm:text-xl font-semibold text-page leading-snug">
-                  {item.headline}
-                </h3>
-                <p className="text-sm sm:text-[15px] text-white/70 leading-relaxed max-w-[46ch]">
-                  {item.detail}
-                </p>
-              </div>
-            </div>
-          </TileIn>
+      {/* Horizontal Swipeable on Mobile · Clean 4-Col Editorial Row on Desktop */}
+      <div className="flex lg:grid lg:grid-cols-4 gap-4 sm:gap-5 overflow-x-auto lg:overflow-visible kv-scroll-snap px-5 sm:px-8 lg:px-[44px] lg:max-w-[1320px] lg:w-full lg:mx-auto pb-2">
+        {DIFFERENCE_CARDS.map(({ accentLead, rest, Icon }) => (
+          <div
+            key={accentLead}
+            className="snap-start shrink-0 w-[78vw] max-w-[300px] lg:w-auto lg:max-w-none rounded-[16px] bg-surface border border-line shadow-[var(--shadow-card)] p-7 flex flex-col gap-5 justify-between"
+          >
+            <Icon size={24} strokeWidth={1.6} className="text-brand" aria-hidden="true" />
+            <p className="text-[15.5px] leading-[1.52] text-ink-2">
+              <span className="font-display text-[22px] font-semibold text-ink block mb-1 tracking-[-0.015em] leading-tight">
+                {accentLead}
+              </span>
+              {rest}
+            </p>
+          </div>
         ))}
+      </div>
+
+      {/* Understated Quiet Luxury Closing Invitation */}
+      <div className="kv-container pt-4">
+        <div className="rounded-[20px] bg-surface border border-line shadow-[var(--shadow-card)] px-6 py-14 sm:px-12 sm:py-20 text-center flex flex-col items-center gap-5">
+          <span aria-hidden="true" className="w-10 h-px bg-brand" />
+          <h3 className="font-display font-semibold text-[36px] sm:text-[52px] tracking-[-0.025em] leading-[1.02] text-ink max-w-[16ch]">
+            Start at <span className="italic font-medium text-ink-2">step two.</span>
+          </h3>
+          <p className="text-[15px] sm:text-[16.5px] text-ink-2 max-w-[44ch] leading-relaxed">
+            {t('home.standardSubtitle')}
+          </p>
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
+            <Button variant="primary" size="lg" to="/shop" className="px-9">
+              {t('home.standardCtaPrimary')}
+            </Button>
+          </div>
+        </div>
       </div>
     </section>
   );

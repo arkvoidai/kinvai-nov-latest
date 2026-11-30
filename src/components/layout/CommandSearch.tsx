@@ -2,34 +2,27 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import {
-  ArrowRight,
-  Clock,
-  FileText,
-  FolderOpen,
-  Search,
-  X,
-} from 'lucide-react';
+import { ArrowRight, Search, X } from 'lucide-react';
 import { useCart } from '../../lib/cart/CartProvider';
 import { searchProducts } from '../../lib/data/repository';
 import { SEED_COLLECTIONS } from '../../lib/data/seed';
 import type { Collection, Product } from '../../lib/data/types';
 import { KINVAI_EASE, useReducedMotion } from '../../lib/motion';
-import {
-  clearRecentSearches,
-  filterSearchPages,
-  highlightMatchSegments,
-  pushRecentSearch,
-  readRecentSearches,
-  SEARCH_SUGGESTIONS,
-} from '../../lib/search/searchHelpers';
-import { IconButton, PriceTag, ProductCover, Spinner } from '../primitives';
+import { highlightMatchSegments, pushRecentSearch } from '../../lib/search/searchHelpers';
+import { PriceTag, ProductCover, Spinner } from '../primitives';
 
 interface NavigableItem {
   key: string;
   to: string;
-  group: 'product' | 'collection' | 'page';
 }
+
+const APPLE_QUICK_LINKS = [
+  { label: 'Explore the Store', to: '/shop' },
+  { label: 'Marketplace Launch System', to: '/products/marketplace-launch-system' },
+  { label: 'Pricing & Profit Calculator', to: '/products/pricing-margin-and-profit-calculator' },
+  { label: 'Premium E-commerce UI Kit', to: '/products/premium-ecommerce-ui-kit' },
+  { label: 'YouTube Documentary Blueprint', to: '/products/youtube-documentary-production-blueprint' },
+] as const;
 
 function HighlightedText({ text, query }: { text: string; query: string }) {
   const segments = highlightMatchSegments(text, query);
@@ -37,12 +30,9 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
     <>
       {segments.map((seg, i) =>
         seg.match ? (
-          <mark
-            key={`${i}-${seg.text}`}
-            className="bg-peach/80 text-ink rounded-[4px] px-0.5 font-semibold"
-          >
+          <span key={`${i}-${seg.text}`} className="text-ink font-semibold">
             {seg.text}
-          </mark>
+          </span>
         ) : (
           <span key={`${i}-${seg.text}`}>{seg.text}</span>
         )
@@ -52,12 +42,10 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
 }
 
 /**
- * Global Command Search:
- * - Desktop (>=1024px): centred modal palette (Cmd/Ctrl+K or "/").
- * - Mobile (<1024px): full-height sheet.
- * - 120ms debounce with AbortController calling search_products RPC.
- * - Grouped results (Products, Collections, Pages), highlighted matches, keyboard nav,
- *   localStorage recent searches, 4 suggestion chips, aria-live result count, zero layout shift.
+ * Apple.com-Grade Full-Width Slide-Down Search Curtain:
+ * - Zero cluttered boxes, zero noisy labels, zero keyboard-hint clutter.
+ * - Opens cleanly from the top with frosted pure white backdrop, oversized borderless input,
+ *   serene Quick Links when empty, and instant visual matches when typing.
  */
 export function CommandSearch() {
   const navigate = useNavigate();
@@ -74,7 +62,6 @@ export function CommandSearch() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
-  const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -118,12 +105,11 @@ export function CommandSearch() {
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, [commandSearchOpen, setCommandSearchOpen, cartOpen, signInSheetOpen]);
 
-  // Focus input, lock body scroll without layout shift, load recent searches on open
+  // Focus & body scroll lock
   useEffect(() => {
     if (!commandSearchOpen) return;
 
     previousFocusRef.current = document.activeElement as HTMLElement | null;
-    setRecentSearches(readRecentSearches());
     setActiveIndex(-1);
 
     const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
@@ -136,7 +122,7 @@ export function CommandSearch() {
 
     const focusTimer = window.setTimeout(() => {
       inputRef.current?.focus();
-    }, 20);
+    }, 30);
 
     return () => {
       window.clearTimeout(focusTimer);
@@ -146,7 +132,7 @@ export function CommandSearch() {
     };
   }, [commandSearchOpen]);
 
-  // 120ms debounced, abortable search_products RPC
+  // 110ms debounced search
   useEffect(() => {
     if (!commandSearchOpen) return;
     const trimmed = query.trim();
@@ -176,7 +162,7 @@ export function CommandSearch() {
           setLoading(false);
           setHasSearched(true);
         });
-    }, 120);
+    }, 110);
 
     return () => {
       window.clearTimeout(timer);
@@ -194,32 +180,12 @@ export function CommandSearch() {
     [effectiveCollections]
   );
 
-  const matchedCollections = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    return effectiveCollections.filter((col) => {
-      const hay = `${col.name} ${col.tagline ?? ''} ${col.story ?? ''}`.toLowerCase();
-      return hay.includes(q);
-    });
-  }, [query, effectiveCollections]);
-
-  const matchedPages = useMemo(() => filterSearchPages(query), [query]);
-
   const flatItems = useMemo<NavigableItem[]>(() => {
-    const list: NavigableItem[] = [];
-    for (const p of products) {
-      list.push({ key: `prod-${p.id}`, to: `/products/${p.slug}`, group: 'product' });
+    if (!query.trim()) {
+      return APPLE_QUICK_LINKS.map((item) => ({ key: item.to, to: item.to }));
     }
-    for (const c of matchedCollections) {
-      list.push({ key: `col-${c.slug}`, to: `/collections/${c.slug}`, group: 'collection' });
-    }
-    for (const pg of matchedPages) {
-      list.push({ key: pg.id, to: pg.to, group: 'page' });
-    }
-    return list;
-  }, [products, matchedCollections, matchedPages]);
-
-  const totalResults = flatItems.length;
+    return products.map((p) => ({ key: `prod-${p.id}`, to: `/products/${p.slug}` }));
+  }, [query, products]);
 
   const closeSearch = useCallback(() => {
     setCommandSearchOpen(false);
@@ -228,29 +194,23 @@ export function CommandSearch() {
   const goToResult = useCallback(
     (to: string, saveTerm?: string) => {
       const term = (saveTerm ?? query).trim();
-      if (term) {
-        setRecentSearches(pushRecentSearch(term));
-      }
+      if (term) pushRecentSearch(term);
       setCommandSearchOpen(false);
       navigate(to);
     },
     [navigate, query, setCommandSearchOpen]
   );
 
-  const submitFullSearch = useCallback(
-    (termRaw?: string) => {
-      const term = (termRaw ?? query).trim();
-      if (term) {
-        setRecentSearches(pushRecentSearch(term));
-        setCommandSearchOpen(false);
-        navigate(`/search?q=${encodeURIComponent(term)}`);
-      } else {
-        setCommandSearchOpen(false);
-        navigate('/search');
-      }
-    },
-    [navigate, query, setCommandSearchOpen]
-  );
+  const submitFullSearch = useCallback(() => {
+    const term = query.trim();
+    setCommandSearchOpen(false);
+    if (term) {
+      pushRecentSearch(term);
+      navigate(`/search?q=${encodeURIComponent(term)}`);
+    } else {
+      navigate('/search');
+    }
+  }, [navigate, query, setCommandSearchOpen]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') {
@@ -258,21 +218,18 @@ export function CommandSearch() {
       closeSearch();
       return;
     }
-
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       if (flatItems.length === 0) return;
       setActiveIndex((prev) => (prev + 1) % flatItems.length);
       return;
     }
-
     if (e.key === 'ArrowUp') {
       e.preventDefault();
       if (flatItems.length === 0) return;
       setActiveIndex((prev) => (prev <= 0 ? flatItems.length - 1 : prev - 1));
       return;
     }
-
     if (e.key === 'Enter') {
       e.preventDefault();
       if (activeIndex >= 0 && flatItems[activeIndex]) {
@@ -283,377 +240,189 @@ export function CommandSearch() {
     }
   };
 
-  const runSuggestion = (chip: string) => {
-    setQuery(chip);
-    setRecentSearches(pushRecentSearch(chip));
-    inputRef.current?.focus();
-  };
-
   if (typeof document === 'undefined') return null;
-
   const trimmedQuery = query.trim();
 
   return createPortal(
     <AnimatePresence>
       {commandSearchOpen && (
         <div
-          className="fixed inset-0 z-[var(--z-dialog)] flex items-stretch lg:items-start lg:justify-center lg:pt-[10vh] lg:px-4"
+          className="fixed inset-0 z-[var(--z-dialog)] flex flex-col"
           role="presentation"
         >
-          {/* Backdrop */}
+          {/* Quiet Luxury Frosted Blur Veil */}
           <motion.div
             aria-hidden="true"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: reduced ? 0.01 : 0.18 }}
+            transition={{ duration: reduced ? 0.01 : 0.24 }}
             onClick={closeSearch}
-            className="fixed inset-0 bg-ink/40 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#111111]/24 backdrop-blur-md"
           />
 
-          {/* Palette (Desktop) / Full-Height Sheet (Mobile) */}
+          {/* Full-Width Top Slide-Down Editorial Search Curtain */}
           <motion.div
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
             onKeyDown={handleKeyDown}
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.985 }}
-            animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.99 }}
-            transition={reduced ? { duration: 0.01 } : { duration: 0.2, ease: KINVAI_EASE }}
-            className="relative z-10 flex flex-col w-full h-dvh lg:h-auto lg:max-w-[660px] bg-surface text-ink lg:rounded-[28px] lg:border lg:border-line lg:shadow-[var(--shadow-float)] overflow-hidden"
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: -24 }}
+            animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -16 }}
+            transition={reduced ? { duration: 0.01 } : { duration: 0.28, ease: KINVAI_EASE }}
+            className="relative z-10 w-full bg-surface/98 backdrop-blur-2xl border-b border-line shadow-[0_24px_70px_rgba(17,17,17,0.10)] max-h-[88dvh] flex flex-col"
           >
             <h2 id={titleId} className="sr-only">
-              Search Kinvai catalogue
+              Search Kinvai
             </h2>
 
-            {/* Search Input Header */}
-            <div className="flex items-center gap-2.5 px-4 sm:px-5 h-[68px] border-b border-line focus-within:border-ink transition-colors shrink-0">
-              <Search
-                size={20}
-                strokeWidth={1.75}
-                className="text-ink-2 shrink-0"
-                aria-hidden="true"
-              />
-              <input
-                ref={inputRef}
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                role="combobox"
-                aria-expanded="true"
-                aria-controls={listboxId}
-                aria-autocomplete="list"
-                aria-activedescendant={
-                  activeIndex >= 0 && flatItems[activeIndex]
-                    ? `kv-search-opt-${flatItems[activeIndex].key}`
-                    : undefined
-                }
-                placeholder="Search spreadsheets, kits, worlds..."
-                className="flex-1 min-w-0 bg-transparent text-base text-ink placeholder:text-ink-3 focus:outline-none focus-visible:outline-none"
-              />
-              {loading && <Spinner size="sm" label="Searching" />}
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery('');
-                    inputRef.current?.focus();
-                  }}
-                  aria-label="Clear search query"
-                  className="w-8 h-8 rounded-full inline-flex items-center justify-center text-ink-2 hover:text-ink hover:bg-stone transition-colors cursor-pointer"
-                >
-                  <X size={16} strokeWidth={1.75} aria-hidden="true" />
-                </button>
-              )}
-              <IconButton
-                label="Close search"
-                icon={<X size={18} strokeWidth={1.75} />}
-                variant="stone"
-                size="sm"
-                onClick={closeSearch}
-              />
-            </div>
+            {/* Centered Editorial Width Container */}
+            <div className="w-full max-w-[760px] mx-auto px-5 sm:px-8 pt-6 pb-8 sm:pt-10 sm:pb-12 flex flex-col gap-7 overflow-y-auto">
+              {/* Oversized Borderless Search Input */}
+              <div className="flex items-center gap-3.5 pb-4 border-b border-line focus-within:border-brand transition-colors">
+                <Search
+                  size={21}
+                  strokeWidth={1.75}
+                  className="text-ink-2 shrink-0"
+                  aria-hidden="true"
+                />
+                <input
+                  ref={inputRef}
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  role="combobox"
+                  aria-expanded="true"
+                  aria-controls={listboxId}
+                  aria-autocomplete="list"
+                  placeholder="Search kinvai.com"
+                  className="flex-1 min-w-0 bg-transparent font-display text-[26px] sm:text-[32px] font-semibold tracking-[-0.015em] text-ink placeholder:text-ink-3/75 focus:outline-none"
+                />
+                {loading && <Spinner size="sm" label="Searching" />}
+                {query ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery('');
+                      inputRef.current?.focus();
+                    }}
+                    aria-label="Clear search"
+                    className="w-8 h-8 rounded-full bg-stone/80 hover:bg-stone text-ink-2 hover:text-ink inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  >
+                    <X size={15} strokeWidth={2} aria-hidden="true" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={closeSearch}
+                    aria-label="Close search"
+                    className="w-9 h-9 rounded-full hover:bg-stone/80 text-ink-2 hover:text-ink inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  >
+                    <X size={19} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
 
-            {/* Accessible Live Result Count */}
-            <div className="sr-only" aria-live="polite" aria-atomic="true">
-              {trimmedQuery
-                ? loading
-                  ? `Searching for ${trimmedQuery}`
-                  : `${totalResults} ${totalResults === 1 ? 'result' : 'results'} for ${trimmedQuery}`
-                : 'Type to search Kinvai systems, collections, and pages'}
-            </div>
-
-            {/* Fixed-height desktop scroll pane for zero layout shift */}
-            <div
-              id={listboxId}
-              role="listbox"
-              aria-label="Search results"
-              className="flex-1 lg:flex-none lg:h-[400px] overflow-y-auto px-4 sm:px-5 py-4"
-            >
-              {!trimmedQuery ? (
-                <div className="flex flex-col gap-6">
-                  {/* Suggestion chips that execute real searches */}
-                  <div>
-                    <span className="type-label text-ink-2 block mb-3">Try searching for</span>
-                    <div className="flex flex-wrap gap-2">
-                      {SEARCH_SUGGESTIONS.map((chip) => (
+              {/* Clean Results OR Apple-Style Quick Links */}
+              <div id={listboxId} role="listbox" aria-label="Search suggestions">
+                {!trimmedQuery ? (
+                  <div className="flex flex-col gap-2">
+                    <p className="text-[12px] font-medium text-ink-3 px-2 mb-1">Quick Links</p>
+                    {APPLE_QUICK_LINKS.map((item, idx) => {
+                      const active = idx === activeIndex;
+                      return (
                         <button
-                          key={chip}
+                          key={item.to}
                           type="button"
-                          onClick={() => runSuggestion(chip)}
-                          className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-full bg-page border border-line hover:border-ink text-sm font-medium text-ink transition-colors kv-press cursor-pointer"
+                          role="option"
+                          aria-selected={active}
+                          onMouseEnter={() => setActiveIndex(idx)}
+                          onClick={() => goToResult(item.to, '')}
+                          className={`group flex items-center gap-3 w-full px-2.5 py-2.5 rounded-[12px] text-left text-[15px] font-medium transition-colors cursor-pointer ${
+                            active ? 'bg-page text-ink' : 'text-ink-2 hover:bg-page hover:text-ink'
+                          }`}
                         >
-                          <Search size={14} strokeWidth={1.75} className="text-ink-2" aria-hidden="true" />
-                          <span>{chip}</span>
+                          <ArrowRight
+                            size={14}
+                            strokeWidth={2}
+                            className="text-ink-3 group-hover:text-brand group-hover:translate-x-0.5 transition-all shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>{item.label}</span>
                         </button>
-                      ))}
-                    </div>
+                      );
+                    })}
                   </div>
-
-                  {/* Recent searches from localStorage */}
-                  {recentSearches.length > 0 && (
-                    <div>
-                      <div className="flex items-center justify-between mb-2.5">
-                        <span className="type-label text-ink-2">Recent searches</span>
+                ) : products.length === 0 && hasSearched && !loading ? (
+                  <div className="py-6 px-2 flex flex-col items-start gap-3">
+                    <p className="text-[15px] text-ink-2">
+                      No results for “<span className="text-ink font-medium">{trimmedQuery}</span>”.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => goToResult('/shop', '')}
+                      className="text-sm font-medium text-brand hover:text-brand-deep transition-colors cursor-pointer"
+                    >
+                      Explore all editions →
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-1.5">
+                    {products.map((prod, idx) => {
+                      const active = idx === activeIndex;
+                      const col = prod.collection_id ? collectionsById.get(prod.collection_id) ?? null : null;
+                      return (
                         <button
+                          key={prod.id}
                           type="button"
-                          onClick={() => {
-                            clearRecentSearches();
-                            setRecentSearches([]);
-                          }}
-                          className="text-xs font-medium text-ink-2 hover:text-ink underline underline-offset-4 cursor-pointer"
+                          role="option"
+                          aria-selected={active}
+                          onMouseEnter={() => setActiveIndex(idx)}
+                          onClick={() => goToResult(`/products/${prod.slug}`)}
+                          className={`group flex items-center gap-4 w-full p-2.5 rounded-[14px] text-left transition-colors cursor-pointer ${
+                            active ? 'bg-page' : 'hover:bg-page/80'
+                          }`}
                         >
-                          Clear
-                        </button>
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        {recentSearches.map((term) => (
-                          <button
-                            key={term}
-                            type="button"
-                            onClick={() => runSuggestion(term)}
-                            className="flex items-center justify-between gap-3 w-full min-h-[42px] px-3 rounded-[14px] text-left text-sm text-ink hover:bg-page transition-colors cursor-pointer"
-                          >
-                            <span className="inline-flex items-center gap-2.5 truncate">
-                              <Clock size={16} strokeWidth={1.75} className="text-ink-3 shrink-0" aria-hidden="true" />
-                              <span className="truncate">{term}</span>
+                          <div className="w-14 shrink-0 overflow-hidden rounded-[9px] bg-stone">
+                            <ProductCover
+                              product={prod}
+                              collection={col}
+                              ratio="4/3"
+                              size="sm"
+                              className="rounded-[9px]"
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <span className="block text-[15px] text-ink-2 group-hover:text-ink truncate">
+                              <HighlightedText text={prod.name} query={trimmedQuery} />
                             </span>
-                            <ArrowRight size={15} strokeWidth={1.75} className="text-ink-3 shrink-0" aria-hidden="true" />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Quick Collections Jump */}
-                  <div>
-                    <span className="type-label text-ink-2 block mb-2.5">Browse collections</span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {effectiveCollections.slice(0, 4).map((col) => (
-                        <button
-                          key={col.slug}
-                          type="button"
-                          onClick={() => goToResult(`/collections/${col.slug}`, '')}
-                          className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[16px] bg-page hover:bg-stone text-left transition-colors kv-press cursor-pointer"
-                        >
-                          <div className="min-w-0">
-                            <span className="block text-sm font-medium text-ink truncate">
-                              {col.name}
-                            </span>
-                            {col.tagline && (
-                              <span className="block text-xs text-ink-2 truncate mt-0.5">
-                                {col.tagline}
+                            {col && (
+                              <span className="block text-xs text-ink-3 truncate mt-0.5">
+                                {col.name}
                               </span>
                             )}
                           </div>
-                          <ArrowRight size={15} strokeWidth={1.75} className="text-ink-2 shrink-0" aria-hidden="true" />
+                          <PriceTag cents={prod.price_cents} size="sm" />
                         </button>
-                      ))}
-                    </div>
+                      );
+                    })}
+
+                    {products.length > 0 && (
+                      <div className="pt-3 mt-1 border-t border-line flex justify-end">
+                        <button
+                          type="button"
+                          onClick={submitFullSearch}
+                          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-brand hover:text-brand-deep transition-colors cursor-pointer"
+                        >
+                          <span>See all results</span>
+                          <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
+                        </button>
+                      </div>
+                    )}
                   </div>
-                </div>
-              ) : totalResults === 0 && hasSearched && !loading ? (
-                <div className="h-full flex flex-col items-center justify-center text-center py-10 px-4">
-                  <p className="text-base font-medium text-ink">
-                    Nothing matched. Try fewer words or browse a collection.
-                  </p>
-                  <div className="flex flex-wrap justify-center gap-2 mt-4">
-                    {SEARCH_SUGGESTIONS.map((chip) => (
-                      <button
-                        key={chip}
-                        type="button"
-                        onClick={() => runSuggestion(chip)}
-                        className="inline-flex items-center h-9 px-3.5 rounded-full bg-page border border-line hover:border-ink text-xs font-medium text-ink transition-colors cursor-pointer"
-                      >
-                        {chip}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-5">
-                  {/* Group 1: Products */}
-                  {products.length > 0 && (
-                    <div>
-                      <span className="type-label text-ink-2 block mb-2 px-1">
-                        Products ({products.length})
-                      </span>
-                      <div className="flex flex-col gap-1">
-                        {products.map((prod) => {
-                          const flatIdx = flatItems.findIndex((i) => i.key === `prod-${prod.id}`);
-                          const active = flatIdx === activeIndex;
-                          const col = prod.collection_id ? collectionsById.get(prod.collection_id) ?? null : null;
-                          return (
-                            <button
-                              key={prod.id}
-                              id={`kv-search-opt-prod-${prod.id}`}
-                              role="option"
-                              aria-selected={active}
-                              type="button"
-                              onMouseEnter={() => setActiveIndex(flatIdx)}
-                              onClick={() => goToResult(`/products/${prod.slug}`)}
-                              className={`flex items-center gap-3.5 w-full p-2 rounded-[16px] text-left transition-colors cursor-pointer ${
-                                active ? 'bg-stone' : 'hover:bg-page'
-                              }`}
-                            >
-                              <div className="w-11 shrink-0">
-                                <ProductCover
-                                  product={prod}
-                                  collection={col}
-                                  ratio="4/5"
-                                  size="sm"
-                                  className="rounded-[10px]"
-                                />
-                              </div>
-                              <div className="min-w-0 flex-1">
-                                <span className="block text-sm font-semibold text-ink truncate">
-                                  <HighlightedText text={prod.name} query={trimmedQuery} />
-                                </span>
-                                {prod.tagline && (
-                                  <span className="block text-xs text-ink-2 truncate mt-0.5">
-                                    <HighlightedText text={prod.tagline} query={trimmedQuery} />
-                                  </span>
-                                )}
-                              </div>
-                              <PriceTag cents={prod.price_cents} size="sm" />
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Group 2: Collections */}
-                  {matchedCollections.length > 0 && (
-                    <div>
-                      <span className="type-label text-ink-2 block mb-2 px-1">
-                        Collections ({matchedCollections.length})
-                      </span>
-                      <div className="flex flex-col gap-1">
-                        {matchedCollections.map((col) => {
-                          const flatIdx = flatItems.findIndex((i) => i.key === `col-${col.slug}`);
-                          const active = flatIdx === activeIndex;
-                          return (
-                            <button
-                              key={col.slug}
-                              id={`kv-search-opt-col-${col.slug}`}
-                              role="option"
-                              aria-selected={active}
-                              type="button"
-                              onMouseEnter={() => setActiveIndex(flatIdx)}
-                              onClick={() => goToResult(`/collections/${col.slug}`)}
-                              className={`flex items-center justify-between gap-3 w-full px-3 py-2.5 rounded-[14px] text-left transition-colors cursor-pointer ${
-                                active ? 'bg-stone' : 'hover:bg-page'
-                              }`}
-                            >
-                              <span className="flex items-center gap-3 min-w-0">
-                                <span className="w-9 h-9 rounded-full bg-page border border-line inline-flex items-center justify-center shrink-0">
-                                  <FolderOpen size={17} strokeWidth={1.75} aria-hidden="true" />
-                                </span>
-                                <span className="min-w-0">
-                                  <span className="block text-sm font-medium text-ink truncate">
-                                    <HighlightedText text={col.name} query={trimmedQuery} />
-                                  </span>
-                                  {col.tagline && (
-                                    <span className="block text-xs text-ink-2 truncate">
-                                      <HighlightedText text={col.tagline} query={trimmedQuery} />
-                                    </span>
-                                  )}
-                                </span>
-                              </span>
-                              <ArrowRight size={15} strokeWidth={1.75} className="text-ink-2 shrink-0" aria-hidden="true" />
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Group 3: Pages */}
-                  {matchedPages.length > 0 && (
-                    <div>
-                      <span className="type-label text-ink-2 block mb-2 px-1">
-                        Pages ({matchedPages.length})
-                      </span>
-                      <div className="flex flex-col gap-1">
-                        {matchedPages.map((pg) => {
-                          const flatIdx = flatItems.findIndex((i) => i.key === pg.id);
-                          const active = flatIdx === activeIndex;
-                          return (
-                            <button
-                              key={pg.id}
-                              id={`kv-search-opt-${pg.id}`}
-                              role="option"
-                              aria-selected={active}
-                              type="button"
-                              onMouseEnter={() => setActiveIndex(flatIdx)}
-                              onClick={() => goToResult(pg.to)}
-                              className={`flex items-center justify-between gap-3 w-full px-3 py-2.5 rounded-[14px] text-left transition-colors cursor-pointer ${
-                                active ? 'bg-stone' : 'hover:bg-page'
-                              }`}
-                            >
-                              <span className="flex items-center gap-3 min-w-0">
-                                <span className="w-9 h-9 rounded-full bg-page border border-line inline-flex items-center justify-center shrink-0">
-                                  <FileText size={17} strokeWidth={1.75} aria-hidden="true" />
-                                </span>
-                                <span className="min-w-0">
-                                  <span className="block text-sm font-medium text-ink truncate">
-                                    <HighlightedText text={pg.title} query={trimmedQuery} />
-                                  </span>
-                                  <span className="block text-xs text-ink-2 truncate">
-                                    <HighlightedText text={pg.description} query={trimmedQuery} />
-                                  </span>
-                                </span>
-                              </span>
-                              <ArrowRight size={15} strokeWidth={1.75} className="text-ink-2 shrink-0" aria-hidden="true" />
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Footer bar with Enter -> /search?q= action */}
-            <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-t border-line bg-page-50 text-xs text-ink-2 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:pb-3 shrink-0">
-              <div className="hidden sm:flex items-center gap-3 font-mono text-[11px]">
-                <span>↑↓ Navigate</span>
-                <span>↵ Open</span>
-                <span>Esc Close</span>
+                )}
               </div>
-              <button
-                type="button"
-                onClick={() => submitFullSearch()}
-                className="inline-flex items-center gap-1.5 font-medium text-ink hover:text-brand-deep transition-colors ml-auto cursor-pointer"
-              >
-                <span>
-                  {trimmedQuery ? `View all results for "${trimmedQuery}"` : 'Open search page'}
-                </span>
-                <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-              </button>
             </div>
           </motion.div>
         </div>

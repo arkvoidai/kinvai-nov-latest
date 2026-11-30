@@ -12,12 +12,10 @@ export interface PurchaseStateInput {
  * Pure state machine resolving the product purchase UI state.
  */
 export function resolvePurchaseState({
-  isPreviewData,
   isOwned,
   isInCart,
 }: PurchaseStateInput): PurchaseState {
   if (isOwned) return 'owned';
-  if (isPreviewData) return 'preview';
   if (isInCart) return 'in-cart';
   return 'not-owned';
 }

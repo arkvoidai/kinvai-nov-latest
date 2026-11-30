@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, type PanInfo } from 'motion/react';
-import { ArrowUpRight, Download, ShieldCheck, X } from 'lucide-react';
-import { isRunningInIframe } from '../../lib/auth/authHelpers';
+import { Check, Copy, Download, KeyRound, ShieldCheck, X } from 'lucide-react';
 import { useAuth } from '../../lib/auth/AuthProvider';
 import { useCart } from '../../lib/cart/CartProvider';
 import { KINVAI_SPRING, useReducedMotion } from '../../lib/motion';
@@ -31,28 +30,21 @@ function GoogleMark() {
   );
 }
 
-/**
- * Sign-In Sheet:
- * - Modal on desktop (>=768px), bottom sheet with drag handle on phones (<768px).
- * - "Continue with Google" with redirectTo = siteUrl + /auth/callback?next=<current path>.
- * - Detects iframe context and displays "Open Kinvai in a new tab to sign in" with an external link.
- */
 export function SignInSheet() {
   const { signInSheetOpen, closeSignInSheet, signInNextPath } = useCart();
-  const { user, configured, signInWithGoogle } = useAuth();
+  const { user, authMode, googleCallbackUrl, signInWithGoogle } = useAuth();
   const reduced = useReducedMotion();
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [showSetupGuide, setShowSetupGuide] = useState(false);
+  const [copiedUri, setCopiedUri] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
   const titleId = useId();
   const descId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
-
-  const inIframe = isRunningInIframe();
-  const currentUrl = typeof window !== 'undefined' ? window.location.href : 'https://kinvai.arkvoid.com';
 
   useEffect(() => {
     if (user && signInSheetOpen) {
@@ -73,6 +65,8 @@ export function SignInSheet() {
     if (!signInSheetOpen) {
       setErrorMessage(null);
       setSubmitting(false);
+      setShowSetupGuide(false);
+      setCopiedUri(false);
       return;
     }
 
@@ -108,11 +102,30 @@ export function SignInSheet() {
 
   const handleContinueWithGoogle = async () => {
     setErrorMessage(null);
+    setShowSetupGuide(false);
     setSubmitting(true);
     const res = await signInWithGoogle(signInNextPath);
+    if (res.needsSetup) {
+      setShowSetupGuide(true);
+      setSubmitting(false);
+      return;
+    }
     if (res.error) {
       setErrorMessage(res.error);
       setSubmitting(false);
+      return;
+    }
+    // Popup opened cleanly — reset spinner after brief handoff so user can retry if popup is closed
+    window.setTimeout(() => setSubmitting(false), 1800);
+  };
+
+  const handleCopyCallback = async () => {
+    try {
+      await navigator.clipboard.writeText(googleCallbackUrl);
+      setCopiedUri(true);
+      window.setTimeout(() => setCopiedUri(false), 2000);
+    } catch {
+      // ignore clipboard restrictions
     }
   };
 
@@ -138,7 +151,7 @@ export function SignInSheet() {
             exit={{ opacity: 0 }}
             transition={{ duration: reduced ? 0.01 : 0.2 }}
             onClick={closeSignInSheet}
-            className="fixed inset-0 bg-ink/40 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-black/45 backdrop-blur-sm"
           />
 
           <motion.div
@@ -168,7 +181,7 @@ export function SignInSheet() {
                   : { opacity: 0, scale: 0.96, y: 8 }
             }
             transition={reduced ? { duration: 0.01 } : KINVAI_SPRING}
-            className="relative z-10 w-full md:max-w-[440px] bg-surface text-ink rounded-t-[28px] md:rounded-[28px] border-t md:border border-line shadow-[var(--shadow-float)] p-6 md:p-7 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] md:pb-7 focus:outline-none"
+            className="relative z-10 w-full md:max-w-[440px] bg-surface text-ink rounded-t-[26px] md:rounded-[26px] border-t md:border border-line shadow-[var(--shadow-float)] p-6 md:p-8 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] md:pb-8 focus:outline-none"
           >
             {isMobile && (
               <div
@@ -180,67 +193,86 @@ export function SignInSheet() {
             )}
 
             <div className="flex items-start justify-between gap-4">
-              <Logo height={22} />
+              <Logo height={21} />
               <IconButton
                 label="Close sign-in"
-                icon={<X size={18} strokeWidth={1.75} />}
+                icon={<X size={17} strokeWidth={1.75} />}
                 variant="stone"
                 size="sm"
                 onClick={closeSignInSheet}
               />
             </div>
 
-            <div className="mt-5">
+            <div className="mt-6">
               <h2 id={titleId} className="type-h3 font-semibold text-ink">
-                Sign in to Kinvai
+                Sign in with Google
               </h2>
               <p id={descId} className="text-sm text-ink-2 mt-1.5 leading-relaxed">
-                Your library and re-downloads, synced across every device.
+                Keep your purchased systems, receipts, and re-downloads synced across every device.
               </p>
             </div>
 
-            {inIframe && (
-              <div className="mt-5 rounded-[18px] bg-butter-muted border border-butter p-4 flex flex-col gap-3">
-                <p className="text-sm font-medium text-ink">
-                  Open Kinvai in a new tab to sign in
-                </p>
-                <p className="text-xs text-ink-2 leading-relaxed">
-                  Google sign-in cannot run inside an embedded frame. Open this page in its own tab
-                  to continue securely.
-                </p>
-                <a
-                  href={currentUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full bg-ink text-white text-sm font-medium hover:bg-ink-soft transition-colors kv-press w-full"
-                >
-                  <span>Open Kinvai in a new tab</span>
-                  <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
-                </a>
-              </div>
-            )}
-
-            <div className="mt-5 flex flex-col gap-3">
+            <div className="mt-6 flex flex-col gap-3">
               <Button
                 variant="primary"
                 size="lg"
                 fullWidth
                 loading={submitting}
-                disabled={!configured}
                 onClick={handleContinueWithGoogle}
                 icon={<GoogleMark />}
+                className="!bg-ink !text-page !border-ink hover:!opacity-90"
               >
                 Continue with Google
               </Button>
 
-              {!configured && (
-                <p className="text-xs text-ink-2 text-center">
-                  Google OAuth activates once Supabase keys are configured.
+              {authMode !== 'unconfigured' && (
+                <p className="text-xs text-ink-3 text-center">
+                  Opens a secure Google window and returns you automatically.
                 </p>
               )}
 
+              {showSetupGuide && (
+                <div className="mt-1 rounded-[16px] bg-stone/80 border border-line p-4 flex flex-col gap-3 text-left">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-ink">
+                    <KeyRound size={14} strokeWidth={2} className="text-brand shrink-0" />
+                    <span>Connect Google OAuth credentials</span>
+                  </div>
+                  <p className="text-xs text-ink-2 leading-relaxed">
+                    Google OAuth endpoints are active and ready. Add{' '}
+                    <code className="font-mono text-[11px] text-ink">GOOGLE_CLIENT_ID</code> and{' '}
+                    <code className="font-mono text-[11px] text-ink">GOOGLE_CLIENT_SECRET</code>{' '}
+                    in Secrets, and authorize this callback URI in Google Cloud Console:
+                  </p>
+                  <div className="flex items-center gap-2 rounded-[10px] bg-surface border border-line px-3 py-2">
+                    <code className="font-mono text-[11px] text-ink truncate flex-1 select-all">
+                      {googleCallbackUrl}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={handleCopyCallback}
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-brand hover:text-brand-deep shrink-0 cursor-pointer"
+                    >
+                      {copiedUri ? (
+                        <>
+                          <Check size={13} strokeWidth={2} />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={13} strokeWidth={2} />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {errorMessage && (
-                <p role="alert" className="text-xs text-error bg-error-bg rounded-[14px] px-3.5 py-2.5">
+                <p
+                  role="alert"
+                  className="text-xs text-error bg-error-bg rounded-[14px] px-3.5 py-2.5"
+                >
                   {errorMessage}
                 </p>
               )}
@@ -248,11 +280,11 @@ export function SignInSheet() {
 
             <div className="mt-6 pt-4 border-t border-line grid grid-cols-2 gap-3 text-xs text-ink-2">
               <div className="flex items-center gap-2">
-                <Download size={15} strokeWidth={1.75} className="text-ink shrink-0" aria-hidden="true" />
+                <Download size={14} strokeWidth={1.8} className="text-ink shrink-0" aria-hidden="true" />
                 <span>Lifetime re-downloads</span>
               </div>
               <div className="flex items-center gap-2">
-                <ShieldCheck size={15} strokeWidth={1.75} className="text-ink shrink-0" aria-hidden="true" />
+                <ShieldCheck size={14} strokeWidth={1.8} className="text-ink shrink-0" aria-hidden="true" />
                 <span>Persistent session</span>
               </div>
             </div>

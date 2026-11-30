@@ -9,7 +9,6 @@ import {
   Share2,
   Users,
 } from 'lucide-react';
-import { accentToBgClass } from '../../lib/data/format';
 import type { Collection, Product, ProductMedia } from '../../lib/data/types';
 import { KINVAI_EASE, useReducedMotion } from '../../lib/motion';
 import {
@@ -19,7 +18,7 @@ import {
   getProductCoverTransitionName,
   type SecondaryTile,
 } from '../../lib/product/productHelpers';
-import { IconButton, ProductCover, ProductImage, TagPill } from '../primitives';
+import { IconButton, ProductCover, ProductImage } from '../primitives';
 
 export interface ProductGalleryProps {
   product: Product;
@@ -34,12 +33,12 @@ export interface ProductGalleryProps {
 }
 
 /**
- * ProductGallery translates both visual references into Kinvai's design system:
- * - Desktop (>=1024px, Wink DNA): 36px collection-tinted hero tile with large ProductCover,
- *   collection TagPill top-left, floating Save + Share buttons top-right, and 3 integrated
- *   gallery tiles below (real product_media images, or data-backed File-tree / Formats / Made-for tiles).
- * - Phone (<1024px, Mobile Shop App DNA): Full-width tinted swipeable stage with floating
- *   round Back, Save, and Share buttons plus centered gallery dots.
+ * Quiet Luxury architectural product gallery:
+ * - Desktop (>=1024px): Crisp warm-stone gallery stage displaying full uncropped 4:3
+ *   studio photography with unboxed discipline metadata, floating Save/Share controls,
+ *   and 3 structured specification / media peek tiles below.
+ * - Mobile (<1024px): Full-width swipeable stage with floating Back, Save, and Share
+ *   controls plus crisp pagination indicator.
  */
 export function ProductGallery({
   product,
@@ -53,7 +52,6 @@ export function ProductGallery({
   onOpenLightbox,
 }: ProductGalleryProps) {
   const reduced = useReducedMotion();
-  const tintBg = accentToBgClass(collection?.accent ?? 'cocoa');
   const transitionName = getProductCoverTransitionName(product.slug);
 
   const lightboxImages = useMemo(() => collectLightboxImages(product, media), [product, media]);
@@ -132,7 +130,7 @@ export function ProductGallery({
             }
           }}
           aria-label={`Inspect ${tile.media.alt || product.name}`}
-          className={`group relative w-full text-left rounded-[22px] overflow-hidden border transition-colors cursor-pointer kv-press focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 ${
+          className={`group relative w-full text-left rounded-[14px] overflow-hidden border transition-colors cursor-pointer kv-press focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 ${
             isSelected ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-ink/40'
           }`}
         >
@@ -155,16 +153,16 @@ export function ProductGallery({
       return (
         <div
           key={tile.id}
-          className={`rounded-[24px] bg-surface border border-line flex flex-col justify-between gap-3 ${
+          className={`rounded-[14px] bg-surface border border-line flex flex-col justify-between gap-3 ${
             compact ? 'p-5 h-full' : 'p-4'
           }`}
           data-peek-tile="file-tree"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="type-label text-ink-2">File tree</span>
-            <span className="w-7 h-7 rounded-full bg-stone text-ink inline-flex items-center justify-center shrink-0">
-              <FolderTree size={14} strokeWidth={1.75} aria-hidden="true" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-2">
+              Archive layout
             </span>
+            <FolderTree size={14} strokeWidth={1.7} className="text-ink-2 shrink-0" aria-hidden="true" />
           </div>
 
           <div className="font-mono text-[11px] leading-relaxed text-ink overflow-hidden">
@@ -196,27 +194,25 @@ export function ProductGallery({
       return (
         <div
           key={tile.id}
-          className={`rounded-[24px] bg-stone border border-line flex flex-col justify-between gap-3 ${
+          className={`rounded-[14px] bg-surface border border-line flex flex-col justify-between gap-3 ${
             compact ? 'p-5 h-full' : 'p-4'
           }`}
           data-peek-tile="formats"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="type-label text-ink-2">Formats</span>
-            <span className="w-7 h-7 rounded-full bg-surface text-ink inline-flex items-center justify-center shrink-0 border border-line">
-              <FileCode2 size={14} strokeWidth={1.75} aria-hidden="true" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-2">
+              Native formats
             </span>
+            <FileCode2 size={14} strokeWidth={1.7} className="text-ink-2 shrink-0" aria-hidden="true" />
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {tile.formats.map((fmt) => (
-              <span
-                key={fmt}
-                className="inline-flex items-center px-3 py-1.5 rounded-full bg-surface border border-line font-mono text-xs uppercase tracking-[0.06em] font-medium text-ink"
-              >
-                {fmt}
-              </span>
-            ))}
+          <div className="flex flex-col gap-1.5">
+            <p className="font-mono text-[12px] leading-relaxed uppercase tracking-[0.06em] font-medium text-ink">
+              {tile.formats.join(' · ')}
+            </p>
+            <span className="text-[11px] text-ink-2">
+              Unlocked &amp; editable source files
+            </span>
           </div>
         </div>
       );
@@ -226,25 +222,25 @@ export function ProductGallery({
     return (
       <div
         key={tile.id}
-        className={`rounded-[24px] bg-surface border border-line flex flex-col justify-between gap-3 ${
+        className={`rounded-[14px] bg-surface border border-line flex flex-col justify-between gap-3 ${
           compact ? 'p-5 h-full' : 'p-4'
         }`}
         data-peek-tile="made-for"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="type-label text-ink-2">Made for</span>
-          <span className="w-7 h-7 rounded-full bg-stone text-ink inline-flex items-center justify-center shrink-0">
-            <Users size={14} strokeWidth={1.75} aria-hidden="true" />
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-2">
+            Built for
           </span>
+          <Users size={14} strokeWidth={1.7} className="text-ink-2 shrink-0" aria-hidden="true" />
         </div>
 
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-medium text-ink leading-snug line-clamp-2">
+          <p className="text-[13.5px] font-medium text-ink leading-snug line-clamp-2">
             {tile.audienceLine}
           </p>
           {tile.audienceCount > 1 && (
-            <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-2">
-              +{tile.audienceCount - 1} more
+            <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-ink-2">
+              +{tile.audienceCount - 1} more disciplines
             </span>
           )}
         </div>
@@ -252,12 +248,12 @@ export function ProductGallery({
     );
   };
 
-  /* -------------------- MOBILE EXPERIENCE (<1024px) — Mobile Shop App DNA -------------------- */
+  /* -------------------- MOBILE EXPERIENCE (<1024px) -------------------- */
   if (!isDesktop) {
     return (
       <div className="flex flex-col gap-3" data-gallery-mode="mobile">
-        <div className={`relative rounded-[28px] ${tintBg} overflow-hidden border border-ink/8`}>
-          {/* Floating round Back (left), Save + Share (right) */}
+        <div className="relative rounded-[18px] bg-stone overflow-hidden border border-line">
+          {/* Floating Back (left), Save + Share (right) */}
           <div className="absolute top-3.5 left-3.5 right-3.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
             <div className="pointer-events-auto">
               <IconButton
@@ -306,26 +302,26 @@ export function ProductGallery({
               >
                 {slide.kind === 'cover' && (
                   <div
-                    className="w-full max-w-[340px] mx-auto relative"
+                    className="w-full max-w-[440px] mx-auto relative"
                     style={{ viewTransitionName: transitionName }}
                   >
                     <ProductCover
                       product={product}
                       collection={collection}
-                      ratio="4/5"
+                      ratio="4/3"
                       size="md"
                       priority
                       sizes="92vw"
-                      className="rounded-[22px] shadow-[0_12px_32px_rgba(17,17,17,0.08)]"
+                      className="rounded-[14px] border border-line/80 shadow-[0_12px_32px_rgba(17,17,17,0.08)]"
                     />
                     {slide.lightboxIndex !== null && (
                       <button
                         type="button"
                         onClick={() => onOpenLightbox(slide.lightboxIndex!)}
                         aria-label={`Expand ${product.name} cover image`}
-                        className="absolute bottom-3 right-3 w-11 h-11 rounded-full bg-surface/95 text-ink border border-line inline-flex items-center justify-center shadow-[var(--shadow-float)] cursor-pointer kv-press"
+                        className="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-surface/95 text-ink border border-line inline-flex items-center justify-center shadow-[var(--shadow-float)] cursor-pointer kv-press"
                       >
-                        <Expand size={17} strokeWidth={1.75} aria-hidden="true" />
+                        <Expand size={16} strokeWidth={1.75} aria-hidden="true" />
                       </button>
                     )}
                   </div>
@@ -336,24 +332,24 @@ export function ProductGallery({
                     type="button"
                     onClick={() => onOpenLightbox(slide.lightboxIndex)}
                     aria-label={`Open ${slide.alt} in lightbox`}
-                    className="w-full max-w-[340px] mx-auto relative rounded-[22px] overflow-hidden cursor-pointer kv-press"
+                    className="w-full max-w-[440px] mx-auto relative rounded-[14px] overflow-hidden cursor-pointer kv-press"
                   >
                     <ProductImage
                       base={slide.media.storage_path}
                       alt={slide.alt}
-                      ratio="4/5"
+                      ratio="4/3"
                       accent={collection?.accent}
                       sizes="92vw"
-                      className="rounded-[22px]"
+                      className="rounded-[14px]"
                     />
-                    <span className="absolute bottom-3 right-3 w-11 h-11 rounded-full bg-surface/95 text-ink border border-line inline-flex items-center justify-center shadow-[var(--shadow-float)]">
-                      <Expand size={17} strokeWidth={1.75} aria-hidden="true" />
+                    <span className="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-surface/95 text-ink border border-line inline-flex items-center justify-center shadow-[var(--shadow-float)]">
+                      <Expand size={16} strokeWidth={1.75} aria-hidden="true" />
                     </span>
                   </button>
                 )}
 
                 {slide.kind === 'peek-file-tree' && (
-                  <div className="w-full max-w-[340px] mx-auto aspect-[4/5]">
+                  <div className="w-full max-w-[440px] mx-auto aspect-[4/3]">
                     {renderPeekTile(
                       {
                         id: slide.id,
@@ -367,7 +363,7 @@ export function ProductGallery({
                 )}
 
                 {slide.kind === 'peek-formats' && (
-                  <div className="w-full max-w-[340px] mx-auto aspect-[4/5]">
+                  <div className="w-full max-w-[440px] mx-auto aspect-[4/3]">
                     {renderPeekTile(
                       {
                         id: slide.id,
@@ -380,7 +376,7 @@ export function ProductGallery({
                 )}
 
                 {slide.kind === 'peek-made-for' && (
-                  <div className="w-full max-w-[340px] mx-auto aspect-[4/5]">
+                  <div className="w-full max-w-[440px] mx-auto aspect-[4/3]">
                     {renderPeekTile(
                       {
                         id: slide.id,
@@ -409,8 +405,8 @@ export function ProductGallery({
                       onClick={() => scrollToMobileSlide(idx)}
                       aria-label={`Go to slide ${idx + 1}: ${slide.label}`}
                       aria-current={active ? 'true' : undefined}
-                      className={`h-2 rounded-full transition-all duration-200 cursor-pointer ${
-                        active ? 'w-5 bg-ink' : 'w-2 bg-ink/25'
+                      className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
+                        active ? 'w-5 bg-ink' : 'w-1.5 bg-ink/25'
                       }`}
                     />
                   );
@@ -423,54 +419,56 @@ export function ProductGallery({
     );
   }
 
-  /* -------------------- DESKTOP EXPERIENCE (>=1024px) — Wink Bento DNA -------------------- */
+  /* -------------------- DESKTOP EXPERIENCE (>=1024px) -------------------- */
   return (
     <div className="flex flex-col gap-3.5" data-gallery-mode="desktop">
-      {/* Main 36px tinted hero tile */}
-      <div
-        className={`relative rounded-[36px] ${tintBg} border border-ink/8 p-5 xl:p-6 flex flex-col items-center justify-center overflow-hidden min-h-[430px]`}
-      >
-        {/* Top-left collection TagPill + Top-right floating Save & Share round buttons */}
-        <div className="absolute top-5 left-5 right-5 z-20 flex items-start justify-between gap-3 pointer-events-none">
-          <div className="pointer-events-auto flex items-center gap-2">
-            {collection && <TagPill className="bg-surface/95">{collection.name}</TagPill>}
+      {/* Main Architectural Studio Stage */}
+      <div className="relative rounded-[18px] bg-stone border border-line p-5 xl:p-7 flex flex-col items-center justify-center overflow-hidden">
+        {/* Top-left unboxed editorial label + Top-right Save & Share */}
+        <div className="w-full flex items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-3">
+            {collection && (
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-2">
+                {collection.name}
+              </span>
+            )}
             {activeDesktopMedia && (
               <button
                 type="button"
                 onClick={() => setActiveDesktopMediaId(null)}
-                className="rounded-full bg-surface/95 border border-line px-3 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-ink hover:border-ink transition-colors cursor-pointer"
+                className="font-mono text-[11px] uppercase tracking-[0.08em] text-brand hover:underline underline-offset-4 cursor-pointer"
               >
-                Back to cover
+                Back to plate
               </button>
             )}
           </div>
 
-          <div className="pointer-events-auto flex items-center gap-2">
+          <div className="flex items-center gap-2">
             <IconButton
               label={saved ? `Remove ${product.name} from saved` : `Save ${product.name}`}
               tooltip={saved ? 'Saved' : 'Save'}
               icon={
                 <Heart
-                  size={19}
+                  size={18}
                   strokeWidth={1.75}
                   className={saved ? 'fill-brand text-brand' : ''}
                 />
               }
               onClick={onToggleSave}
-              className="bg-surface/95 shadow-[var(--shadow-float)] border-line"
+              className="bg-surface border-line"
             />
             <IconButton
               label={`Share ${product.name}`}
               tooltip="Share"
-              icon={<Share2 size={18} strokeWidth={1.75} />}
+              icon={<Share2 size={17} strokeWidth={1.75} />}
               onClick={onShare}
-              className="bg-surface/95 shadow-[var(--shadow-float)] border-line"
+              className="bg-surface border-line"
             />
           </div>
         </div>
 
-        {/* Centered large ProductCover or selected gallery image with 220ms crossfade */}
-        <div className="w-full max-w-[356px] xl:max-w-[388px] pt-8 pb-1">
+        {/* Full uncropped 4:3 Editorial Photograph Stage */}
+        <div className="w-full relative">
           <AnimatePresence mode="wait" initial={false}>
             {activeDesktopMedia ? (
               <motion.div
@@ -487,16 +485,16 @@ export function ProductGallery({
                     if (primaryLightboxIndex !== null) onOpenLightbox(primaryLightboxIndex);
                   }}
                   aria-label={`Open ${activeDesktopMedia.alt || product.name} in fullscreen lightbox`}
-                  className="block w-full rounded-[24px] overflow-hidden cursor-zoom-in focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-4"
+                  className="block w-full rounded-[14px] overflow-hidden cursor-zoom-in focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-4"
                 >
                   <ProductImage
                     base={activeDesktopMedia.storage_path}
                     alt={activeDesktopMedia.alt || `${product.name} preview`}
-                    ratio="4/5"
+                    ratio="4/3"
                     accent={collection?.accent}
                     priority
-                    sizes="(max-width: 1280px) 48vw, 460px"
-                    className="rounded-[24px] shadow-[0_18px_48px_rgba(17,17,17,0.10)]"
+                    sizes="(max-width: 1280px) 58vw, 680px"
+                    className="rounded-[14px] border border-line/70 shadow-[0_16px_42px_rgba(17,17,17,0.08)]"
                   />
                 </button>
               </motion.div>
@@ -515,51 +513,51 @@ export function ProductGallery({
                     type="button"
                     onClick={() => onOpenLightbox(primaryLightboxIndex)}
                     aria-label={`Open ${product.name} cover in fullscreen lightbox`}
-                    className="block w-full rounded-[24px] overflow-hidden cursor-zoom-in focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-4"
+                    className="block w-full rounded-[14px] overflow-hidden cursor-zoom-in focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-4"
                   >
                     <ProductCover
                       product={product}
                       collection={collection}
-                      ratio="4/5"
+                      ratio="4/3"
                       size="lg"
                       priority
-                      sizes="(max-width: 1280px) 48vw, 460px"
-                      className="rounded-[24px] shadow-[0_18px_48px_rgba(17,17,17,0.10)]"
+                      sizes="(max-width: 1280px) 58vw, 680px"
+                      className="rounded-[14px] border border-line/70 shadow-[0_16px_42px_rgba(17,17,17,0.08)]"
                     />
                   </button>
                 ) : (
                   <ProductCover
                     product={product}
                     collection={collection}
-                    ratio="4/5"
+                    ratio="4/3"
                     size="lg"
                     priority
-                    sizes="(max-width: 1280px) 48vw, 460px"
-                    className="rounded-[24px] shadow-[0_18px_48px_rgba(17,17,17,0.10)]"
+                    sizes="(max-width: 1280px) 58vw, 680px"
+                    className="rounded-[14px] border border-line/70 shadow-[0_16px_42px_rgba(17,17,17,0.08)]"
                   />
                 )}
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
 
-        {/* Lightbox trigger pill bottom-right when real media is available */}
-        {primaryLightboxIndex !== null && (
-          <button
-            type="button"
-            onClick={() => onOpenLightbox(primaryLightboxIndex)}
-            aria-label={`View ${product.name} gallery fullscreen`}
-            className="absolute bottom-5 right-5 z-20 inline-flex items-center gap-2 rounded-full bg-surface/95 border border-line px-3.5 py-2 text-xs font-medium text-ink shadow-[var(--shadow-float)] hover:border-ink transition-colors cursor-pointer kv-press"
-          >
-            <Expand size={15} strokeWidth={1.75} aria-hidden="true" />
-            <span>
-              Inspect{lightboxImages.length > 1 ? ` (${lightboxImages.length})` : ''}
-            </span>
-          </button>
-        )}
+          {/* Lightbox trigger bottom-right when real media is available */}
+          {primaryLightboxIndex !== null && (
+            <button
+              type="button"
+              onClick={() => onOpenLightbox(primaryLightboxIndex)}
+              aria-label={`View ${product.name} gallery fullscreen`}
+              className="absolute bottom-3.5 right-3.5 z-20 inline-flex items-center gap-2 rounded-full bg-surface/95 border border-line px-3.5 py-2 text-xs font-medium text-ink shadow-[var(--shadow-float)] hover:border-ink transition-colors cursor-pointer kv-press"
+            >
+              <Expand size={14} strokeWidth={1.75} aria-hidden="true" />
+              <span>
+                Inspect{lightboxImages.length > 1 ? ` (${lightboxImages.length})` : ''}
+              </span>
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Three smaller Wink-inspired gallery / real-data peek tiles beneath main cover */}
+      {/* Three structured specification / media peek tiles beneath main cover */}
       {secondaryTiles.length > 0 && (
         <div
           className={`grid gap-3.5 ${

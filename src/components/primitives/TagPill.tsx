@@ -8,15 +8,15 @@ export interface TagPillProps {
 }
 
 const TONE_CLASSES: Record<NonNullable<TagPillProps['tone']>, string> = {
-  default: 'border-ink/20 text-ink bg-transparent',
-  brand: 'border-brand-deep/40 text-brand-deep bg-brand-soft/45',
-  success: 'border-success/35 text-success bg-success-bg/70',
-  warning: 'border-warning/45 text-ink bg-warning-bg',
-  error: 'border-error/40 text-error bg-error-bg',
+  default: 'text-ink-2',
+  brand: 'text-brand',
+  success: 'text-success bg-success-bg px-2.5 py-0.5 rounded-md',
+  warning: 'text-warning bg-warning-bg px-2.5 py-0.5 rounded-md',
+  error: 'text-error bg-error-bg px-2.5 py-0.5 rounded-md',
 };
 
 /**
- * Outlined 11px mono-uppercase tag pill as specified in Charter section 4 & 5 (Promax tiles).
+ * Restrained typographic eyebrow / semantic status indicator (zero decorative pill spam).
  */
 export function TagPill({
   children,
@@ -24,13 +24,11 @@ export function TagPill({
   tone = 'default',
   className = '',
 }: TagPillProps) {
-  const toneClass = inverted
-    ? 'border-white/25 text-ink-on-dark bg-transparent'
-    : TONE_CLASSES[tone];
+  const toneClass = inverted ? 'text-ink-on-dark-muted' : TONE_CLASSES[tone];
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 type-label whitespace-nowrap shrink-0 ${toneClass} ${className}`}
+      className={`inline-flex items-center gap-1.5 type-label whitespace-nowrap shrink-0 ${toneClass} ${className}`}
     >
       {children}
     </span>

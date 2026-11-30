@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
 import type { Collection, CollectionAccent, Product } from '../../lib/data/types';
 import { getProductMediaSrcSet } from '../../lib/media/imagePipeline';
+import { getStudioCoverForProduct } from '../../lib/media/studioAssets';
 import { CoverFallback, type CoverSize } from './CoverFallback';
 import { ProductImage, type ProductImageRatio } from './ProductImage';
 
 export interface ProductCoverProps {
-  product: Pick<Product, 'name' | 'sku' | 'file_formats' | 'cover_path'>;
+  product: Pick<Product, 'name' | 'sku' | 'file_formats' | 'cover_path'> & {
+    slug?: string;
+    collection_id?: string | null;
+  };
   collection?: Pick<Collection, 'name' | 'accent'> | null;
   accent?: CollectionAccent | null;
   ratio?: ProductImageRatio;
@@ -18,8 +22,8 @@ export interface ProductCoverProps {
 
 /**
  * Unified product cover renderer:
- * Displays <ProductImage> whenever a resolved cover_path exists, and gracefully
- * falls back to the Swiss-poster <CoverFallback> otherwise (or on image load error).
+ * Displays <ProductImage> whenever a custom cover_path or curated studio cover exists,
+ * and gracefully falls back to the architectural <CoverFallback> specimen otherwise.
  */
 export function ProductCover({
   product,
@@ -32,20 +36,21 @@ export function ProductCover({
   overlaySafe = false,
   className = '',
 }: ProductCoverProps) {
+  const resolvedSource = product.cover_path || getStudioCoverForProduct(product);
   const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
     setImageFailed(false);
-  }, [product.cover_path]);
+  }, [resolvedSource]);
 
   const resolvedAccent = accent ?? collection?.accent ?? 'cocoa';
   const hasResolvableImage =
-    !imageFailed && Boolean(product.cover_path && getProductMediaSrcSet(product.cover_path));
+    !imageFailed && Boolean(resolvedSource && getProductMediaSrcSet(resolvedSource));
 
-  if (hasResolvableImage && product.cover_path) {
+  if (hasResolvableImage && resolvedSource) {
     return (
       <ProductImage
-        base={product.cover_path}
+        base={resolvedSource}
         alt={product.name}
         ratio={ratio}
         sizes={sizes}

@@ -433,10 +433,6 @@ export function ProductEditorialSections({
                 <span>Go to checkout</span>
                 <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
               </Button>
-            ) : purchaseState === 'preview' ? (
-              <Button variant="primary" inverted size="lg" disabled>
-                Preview data
-              </Button>
             ) : (
               <Button variant="primary" inverted size="lg" onClick={onBuyNow}>
                 <span>Buy now</span>

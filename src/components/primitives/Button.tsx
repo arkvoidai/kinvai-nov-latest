@@ -21,33 +21,37 @@ const BASE_CLASSES =
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'rounded-full bg-ink text-white border border-ink hover:bg-ink-soft',
+    'rounded-full bg-brand text-white border border-brand hover:bg-brand-deep hover:border-brand-deep shadow-[0_1px_2px_rgba(109,0,26,0.18)]',
   secondary:
-    'rounded-full bg-surface text-ink border border-line-strong hover:bg-stone hover:border-ink/25',
+    'rounded-full bg-surface text-ink border border-line-strong hover:bg-stone hover:border-ink/30',
   quiet:
-    'rounded-full bg-transparent text-ink border border-transparent hover:bg-stone',
+    'rounded-full bg-transparent text-brand hover:text-brand-deep hover:bg-brand-soft border border-transparent',
   'icon-round':
     'rounded-full bg-surface text-ink border border-line hover:bg-stone hover:border-line-strong p-0',
   'arrow-round':
-    'kv-arrow-trigger rounded-full bg-surface text-ink border border-line hover:bg-ink hover:text-white hover:border-ink p-0',
+    'kv-arrow-trigger rounded-full bg-surface text-ink border border-line hover:bg-brand hover:text-white hover:border-brand p-0',
 };
 
 const INVERTED_VARIANT_CLASSES: Partial<Record<ButtonVariant, string>> = {
-  primary: 'rounded-full bg-surface text-ink border border-surface hover:bg-page',
-  secondary: 'rounded-full bg-transparent text-ink-on-dark border border-white/25 hover:bg-white/10',
+  primary:
+    'rounded-full bg-brand text-white border border-brand hover:bg-brand-deep hover:border-brand-deep',
+  secondary:
+    'rounded-full bg-white/10 text-ink-on-dark border border-white/25 hover:bg-white/18 backdrop-blur-md',
+  quiet:
+    'rounded-full bg-transparent text-[#F9F8F6] hover:text-white border border-transparent',
   'arrow-round':
-    'kv-arrow-trigger rounded-full bg-white/12 text-ink-on-dark border border-white/15 hover:bg-surface hover:text-ink p-0',
+    'kv-arrow-trigger rounded-full bg-white/12 text-ink-on-dark border border-white/20 hover:bg-white hover:text-[#111111] p-0',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'min-h-[40px] px-4 text-sm',
+  sm: 'min-h-[38px] px-4 text-[13.5px]',
   md: 'min-h-[44px] px-5 text-[15px]',
-  lg: 'min-h-[52px] px-7 text-base',
+  lg: 'min-h-[50px] px-7 text-[15.5px]',
 };
 
 const ROUND_SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'w-10 h-10 min-w-[40px] min-h-[40px]',
-  md: 'w-11 h-11 min-w-[44px] min-h-[44px]',
+  sm: 'w-9 h-9 min-w-[36px] min-h-[36px]',
+  md: 'w-10 h-10 min-w-[40px] min-h-[40px]',
   lg: 'w-12 h-12 min-w-[48px] min-h-[48px]',
 };
 
@@ -81,7 +85,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {!isRound && children && <span>{children}</span>}
     </>
   ) : variant === 'arrow-round' ? (
-    <ArrowUpRight className="kv-arrow-icon" size={20} strokeWidth={1.75} aria-hidden="true" />
+    <ArrowUpRight className="kv-arrow-icon" size={19} strokeWidth={1.75} aria-hidden="true" />
   ) : (
     <>
       {icon}

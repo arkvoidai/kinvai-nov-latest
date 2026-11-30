@@ -1,18 +1,25 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 @import "./styles/tokens.css";
 
 @theme inline {
-  /* Core Surfaces */
+  /* Core Surfaces & Quiet Luxury Aliases */
+  --color-canvas: var(--canvas);
   --color-page: var(--page);
   --color-page-50: var(--page-50);
   --color-page-200: var(--page-200);
   --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
   --color-stone: var(--stone);
   --color-stone-hover: var(--stone-hover);
+  --color-border: var(--border);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-glass: var(--glass);
 
   /* Ink */
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-ink-2: var(--ink-2);
@@ -20,13 +27,14 @@
   --color-ink-on-dark: var(--ink-on-dark);
   --color-ink-on-dark-muted: var(--ink-on-dark-muted);
 
-  /* Brand */
+  /* Brand & Accents */
   --color-brand: var(--brand);
   --color-brand-soft: var(--brand-soft);
   --color-brand-deep: var(--brand-deep);
   --color-brand-ink: var(--brand-ink);
+  --color-seaglass: var(--seaglass);
 
-  /* Collection Flat Tints */
+  /* Refined Collection Mineral Tints */
   --color-peach: var(--peach);
   --color-peach-muted: var(--peach-muted);
   --color-peach-deep: var(--peach-deep);
@@ -53,6 +61,7 @@
 
   /* Typography */
   --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
   --font-serif: var(--font-serif);
   --font-mono: var(--font-mono);
 
@@ -63,6 +72,7 @@
   --radius-xl: var(--radius-xl);
   --radius-pill: var(--radius-pill);
 
-  /* Shadow */
+  /* Shadows */
   --shadow-float: var(--shadow-float);
+  --shadow-card: var(--shadow-card);
 }

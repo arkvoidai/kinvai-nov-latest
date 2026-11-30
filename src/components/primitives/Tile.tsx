@@ -19,20 +19,20 @@ export interface TileProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const VARIANT_CLASSES: Record<TileVariant, string> = {
-  white: 'bg-surface text-ink border border-line',
-  'tint-peach': 'bg-peach text-ink border border-ink/[0.06]',
-  'tint-butter': 'bg-butter text-ink border border-ink/[0.06]',
-  'tint-lilac': 'bg-lilac text-ink border border-ink/[0.06]',
-  'tint-rose': 'bg-rose text-ink border border-ink/[0.06]',
+  white: 'bg-surface text-ink border border-line shadow-[var(--shadow-card)]',
+  'tint-peach': 'bg-peach-muted text-ink border border-line',
+  'tint-butter': 'bg-butter-muted text-ink border border-line',
+  'tint-lilac': 'bg-lilac-muted text-ink border border-line',
+  'tint-rose': 'bg-rose-muted text-ink border border-line',
   stone: 'bg-stone text-ink border border-line',
-  ink: 'bg-ink text-ink-on-dark border border-ink',
+  ink: 'bg-[#101417] text-ink-on-dark border border-white/10',
   image: 'bg-stone text-ink border border-line overflow-hidden relative',
 };
 
 const RADIUS_CLASSES: Record<NonNullable<TileProps['radius']>, string> = {
-  md: 'rounded-[20px]',
-  lg: 'rounded-[28px]',
-  xl: 'rounded-[36px]',
+  md: 'rounded-[16px]',
+  lg: 'rounded-[22px]',
+  xl: 'rounded-[28px]',
 };
 
 const PADDING_CLASSES: Record<NonNullable<TileProps['padding']>, string> = {
@@ -42,9 +42,6 @@ const PADDING_CLASSES: Record<NonNullable<TileProps['padding']>, string> = {
   lg: 'p-6 md:p-9',
 };
 
-/**
- * Porcelain & Pop bento tile primitive: flat surfaces, hairline borders, 28-36px radii.
- */
 export function Tile({
   variant = 'white',
   radius = 'lg',
@@ -57,7 +54,7 @@ export function Tile({
   return (
     <div
       className={`${VARIANT_CLASSES[variant]} ${RADIUS_CLASSES[radius]} ${PADDING_CLASSES[padding]} ${
-        elevated ? 'shadow-[var(--shadow-float)]' : ''
+        elevated ? '!shadow-[var(--shadow-float)]' : ''
       } ${className}`.trim()}
       {...rest}
     >

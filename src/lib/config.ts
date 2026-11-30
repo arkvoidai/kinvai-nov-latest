@@ -1,11 +1,14 @@
 export interface KinvaiPublicFlags {
   razorpay: boolean;
   paypal: boolean;
+  googleOAuth: boolean;
+  supabaseAuth: boolean;
   allowSeedFallback: boolean;
 }
 
 export interface KinvaiPublicConfig {
   siteUrl: string;
+  appUrl: string;
   supabaseUrl: string;
   supabasePublishableKey: string;
   flags: KinvaiPublicFlags;
@@ -13,33 +16,41 @@ export interface KinvaiPublicConfig {
 
 declare global {
   interface Window {
-    __KINVAI__?: KinvaiPublicConfig;
+    __KINVAI__?: Partial<KinvaiPublicConfig>;
   }
 }
 
 const DEFAULT_CONFIG: KinvaiPublicConfig = {
   siteUrl: 'https://kinvai.arkvoid.com',
+  appUrl: '',
   supabaseUrl: '',
   supabasePublishableKey: '',
   flags: {
     razorpay: false,
     paypal: false,
+    googleOAuth: false,
+    supabaseAuth: false,
     allowSeedFallback: true,
   },
 };
 
 export function getPublicConfig(): KinvaiPublicConfig {
   if (typeof window !== 'undefined' && window.__KINVAI__) {
+    const raw = window.__KINVAI__;
+    const runtimeOrigin = window.location.origin;
     return {
-      siteUrl: window.__KINVAI__.siteUrl || DEFAULT_CONFIG.siteUrl,
-      supabaseUrl: window.__KINVAI__.supabaseUrl || '',
-      supabasePublishableKey: window.__KINVAI__.supabasePublishableKey || '',
+      siteUrl: raw.siteUrl || DEFAULT_CONFIG.siteUrl,
+      appUrl: raw.appUrl || runtimeOrigin || DEFAULT_CONFIG.siteUrl,
+      supabaseUrl: raw.supabaseUrl || '',
+      supabasePublishableKey: raw.supabasePublishableKey || '',
       flags: {
-        razorpay: Boolean(window.__KINVAI__.flags?.razorpay),
-        paypal: Boolean(window.__KINVAI__.flags?.paypal),
+        razorpay: Boolean(raw.flags?.razorpay),
+        paypal: Boolean(raw.flags?.paypal),
+        googleOAuth: Boolean(raw.flags?.googleOAuth),
+        supabaseAuth: Boolean(raw.flags?.supabaseAuth ?? (raw.supabaseUrl && raw.supabasePublishableKey)),
         allowSeedFallback:
-          window.__KINVAI__.flags?.allowSeedFallback !== undefined
-            ? Boolean(window.__KINVAI__.flags.allowSeedFallback)
+          raw.flags?.allowSeedFallback !== undefined
+            ? Boolean(raw.flags.allowSeedFallback)
             : true,
       },
     };
@@ -50,4 +61,9 @@ export function getPublicConfig(): KinvaiPublicConfig {
 export function isSupabaseConfigured(): boolean {
   const cfg = getPublicConfig();
   return Boolean(cfg.supabaseUrl && cfg.supabasePublishableKey);
+}
+
+export function isGoogleOAuthConfigured(): boolean {
+  const cfg = getPublicConfig();
+  return Boolean(cfg.flags.googleOAuth);
 }

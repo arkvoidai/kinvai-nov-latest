@@ -18,14 +18,14 @@ import {
 const sampleProduct = SEED_PRODUCTS[0];
 const sampleCollection = SEED_COLLECTIONS[0];
 
-test('resolvePurchaseState prioritizes owned, then preview, then in-cart, then not-owned', () => {
+test('resolvePurchaseState prioritizes owned, then in-cart, then not-owned for live catalog shopping', () => {
   assert.equal(
     resolvePurchaseState({ isPreviewData: true, isOwned: true, isInCart: false }),
     'owned'
   );
   assert.equal(
     resolvePurchaseState({ isPreviewData: true, isOwned: false, isInCart: true }),
-    'preview'
+    'in-cart'
   );
   assert.equal(
     resolvePurchaseState({ isPreviewData: false, isOwned: false, isInCart: true }),

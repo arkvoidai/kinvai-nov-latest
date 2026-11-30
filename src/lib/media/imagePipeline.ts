@@ -96,7 +96,10 @@ function isDirectImageUri(value: string): boolean {
     value.startsWith('data:') ||
     value.startsWith('blob:') ||
     value.startsWith('http://') ||
-    value.startsWith('https://')
+    value.startsWith('https://') ||
+    value.startsWith('/assets/') ||
+    value.startsWith('/src/assets/') ||
+    value.startsWith('/@fs/')
   );
 }
 

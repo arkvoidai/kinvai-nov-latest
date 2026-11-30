@@ -3,10 +3,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { useCart } from '../../lib/cart/CartProvider';
 import { SEED_COLLECTIONS } from '../../lib/data/seed';
 
-/**
- * Pill category row shown below the floating desktop header on /shop and /collections routes.
- * Renders "All" + the 4 Kinvai collections, with the active chip filled in near-black ink.
- */
 export function CategoryPillRow() {
   const { pathname } = useLocation();
   const { collections } = useCart();
@@ -26,22 +22,22 @@ export function CategoryPillRow() {
   const isAllActive = pathname === '/shop' || pathname === '/collections';
 
   return (
-    <div className="hidden lg:block pt-2.5">
+    <div className="hidden lg:block border-t border-line py-2">
       <nav
         aria-label="Collection quick filter"
-        className="flex items-center gap-2 overflow-x-auto kv-scroll-snap py-0.5"
+        className="flex items-center justify-center gap-6 text-[12.5px] font-medium overflow-x-auto kv-scroll-snap"
       >
         <Link
           to="/shop"
           viewTransition
           aria-current={isAllActive ? 'page' : undefined}
-          className={`inline-flex items-center h-9 px-4 rounded-full text-sm font-medium whitespace-nowrap transition-colors kv-press ${
+          className={`py-1 whitespace-nowrap transition-colors ${
             isAllActive
-              ? 'bg-ink text-white border border-ink'
-              : 'bg-surface text-ink-2 border border-line hover:text-ink hover:border-line-strong'
+              ? 'text-ink font-semibold'
+              : 'text-ink-2 hover:text-ink'
           }`}
         >
-          All
+          All Systems
         </Link>
 
         {displayCollections.map((col) => {
@@ -52,10 +48,10 @@ export function CategoryPillRow() {
               to={`/collections/${col.slug}`}
               viewTransition
               aria-current={isActive ? 'page' : undefined}
-              className={`inline-flex items-center h-9 px-4 rounded-full text-sm font-medium whitespace-nowrap transition-colors kv-press ${
+              className={`py-1 whitespace-nowrap transition-colors ${
                 isActive
-                  ? 'bg-ink text-white border border-ink'
-                  : 'bg-surface text-ink-2 border border-line hover:text-ink hover:border-line-strong'
+                  ? 'text-ink font-semibold'
+                  : 'text-ink-2 hover:text-ink'
               }`}
             >
               {col.name}

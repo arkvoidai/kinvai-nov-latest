@@ -11,7 +11,13 @@ export function getSupabaseBrowserClient(): SupabaseClient | null {
   if (browserClient) return browserClient;
 
   const { supabaseUrl, supabasePublishableKey } = getPublicConfig();
-  if (!supabaseUrl || !supabasePublishableKey) {
+  if (
+    !supabaseUrl ||
+    !supabasePublishableKey ||
+    !/^https?:\/\//i.test(supabaseUrl) ||
+    /^https?:\/\//i.test(supabasePublishableKey) ||
+    supabasePublishableKey.length < 20
+  ) {
     return null;
   }
 

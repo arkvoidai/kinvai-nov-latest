@@ -218,11 +218,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const addToCart = useCallback(
-    (product: Product, isPreviewData: boolean, flightOrigin?: CartFlightSource): boolean => {
-      if (isPreviewData) {
-        // Charter 7(d): preview/seed data cannot be purchased
-        return false;
-      }
+    (product: Product, _isPreviewData: boolean, flightOrigin?: CartFlightSource): boolean => {
       if (ownedIds.includes(product.id)) {
         return false;
       }
@@ -237,8 +233,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const buyNow = useCallback(
-    (product: Product, isPreviewData: boolean): boolean => {
-      if (isPreviewData || ownedIds.includes(product.id)) {
+    (product: Product, _isPreviewData: boolean): boolean => {
+      if (ownedIds.includes(product.id)) {
         return false;
       }
       setProductCache((prev) => (prev[product.id] ? prev : { ...prev, [product.id]: product }));
@@ -291,7 +287,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [items]
   );
 
-  const hasPreviewItems = useMemo(() => items.some((i) => i.isPreviewData), [items]);
+  const hasPreviewItems = false;
 
   const value = useMemo<CartContextValue>(
     () => ({
