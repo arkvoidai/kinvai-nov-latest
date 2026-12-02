@@ -9,15 +9,12 @@ export interface TagPillProps {
 
 const TONE_CLASSES: Record<NonNullable<TagPillProps['tone']>, string> = {
   default: 'text-ink-2',
-  brand: 'text-brand',
-  success: 'text-success bg-success-bg px-2.5 py-0.5 rounded-md',
-  warning: 'text-warning bg-warning-bg px-2.5 py-0.5 rounded-md',
-  error: 'text-error bg-error-bg px-2.5 py-0.5 rounded-md',
+  brand: 'text-accent-deep',
+  success: 'text-success bg-success-bg px-2.5 py-0.5 rounded-[10px]',
+  warning: 'text-warning bg-warning-bg px-2.5 py-0.5 rounded-[10px]',
+  error: 'text-error bg-error-bg px-2.5 py-0.5 rounded-[10px]',
 };
 
-/**
- * Restrained typographic eyebrow / semantic status indicator (zero decorative pill spam).
- */
 export function TagPill({
   children,
   inverted = false,

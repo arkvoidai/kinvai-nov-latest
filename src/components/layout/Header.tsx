@@ -1,41 +1,33 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Check, ChevronDown, Globe, Search, ShoppingBag } from 'lucide-react';
+import { ChevronDown, Heart, Search, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../../lib/auth/AuthProvider';
 import { useCart } from '../../lib/cart/CartProvider';
-import { useLanguage } from '../../lib/i18n/LanguageProvider';
-import { Logo, Skeleton } from '../primitives';
-import { CategoryPillRow } from './CategoryPillRow';
-import { CollectionsMegaPanel } from './CollectionsMegaPanel';
+import type { PrecisionCollectionSlug } from '../../lib/catalog/toolsSpec';
+import { KbdHint, Logo, Skeleton } from '../primitives';
+import { CollectionNavMenu } from './CollectionNavMenu';
 
-/**
- * Apple-Grade Minimalist Global Header:
- * Translucent light frosted bar (52px), clean 3-zone balance:
- * [Wordmark] — [4 crisp text nav links] — [Pure Search Icon · Language · Bag · Sign in].
- */
+const COLLECTION_NAV_ITEMS: Array<{ slug: PrecisionCollectionSlug; label: string }> = [
+  { slug: 'money', label: 'Money' },
+  { slug: 'play', label: 'Play' },
+  { slug: 'ai', label: 'AI' },
+];
+
 export function Header() {
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
   const { user, profile, loading: authLoading } = useAuth();
-  const { lang, setLang, currentLanguage, languages, t } = useLanguage();
-  const {
-    items,
-    savedIds,
-    setCartOpen,
-    commandSearchOpen,
-    setCommandSearchOpen,
-    openSignInSheet,
-  } = useCart();
+  const { items, savedIds, setCartOpen, setCommandSearchOpen, openSignInSheet } = useCart();
 
-  const [megaOpen, setMegaOpen] = useState(false);
-  const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hiddenOnScroll, setHiddenOnScroll] = useState(false);
+  const [openMenu, setOpenMenu] = useState<PrecisionCollectionSlug | null>(null);
+  const [headerFocused, setHeaderFocused] = useState(false);
 
-  const megaId = useId();
-  const langMenuRef = useRef<HTMLDivElement>(null);
   const openTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const lastScrollYRef = useRef(0);
 
-  const clearMegaTimers = useCallback(() => {
+  const clearTimers = useCallback(() => {
     if (openTimerRef.current !== null) {
       window.clearTimeout(openTimerRef.current);
       openTimerRef.current = null;
@@ -46,307 +38,306 @@ export function Header() {
     }
   }, []);
 
-  const scheduleMegaOpen = useCallback(() => {
-    clearMegaTimers();
-    openTimerRef.current = window.setTimeout(() => {
-      setMegaOpen(true);
-    }, 70);
-  }, [clearMegaTimers]);
-
-  const scheduleMegaClose = useCallback(() => {
-    clearMegaTimers();
-    closeTimerRef.current = window.setTimeout(() => {
-      setMegaOpen(false);
-    }, 130);
-  }, [clearMegaTimers]);
-
-  const closeMegaImmediate = useCallback(
-    (restoreFocus = false) => {
-      clearMegaTimers();
-      setMegaOpen(false);
-      if (restoreFocus) {
-        document.getElementById('kv-collections-trigger')?.focus();
-      }
+  const scheduleOpen = useCallback(
+    (slug: PrecisionCollectionSlug) => {
+      clearTimers();
+      openTimerRef.current = window.setTimeout(() => {
+        setOpenMenu(slug);
+      }, 80);
     },
-    [clearMegaTimers]
+    [clearTimers]
   );
 
-  useEffect(() => {
-    setMegaOpen(false);
-    setLangMenuOpen(false);
-  }, [pathname]);
+  const scheduleClose = useCallback(() => {
+    clearTimers();
+    closeTimerRef.current = window.setTimeout(() => {
+      setOpenMenu(null);
+    }, 120);
+  }, [clearTimers]);
 
-  useEffect(() => () => clearMegaTimers(), [clearMegaTimers]);
+  const closeImmediately = useCallback(() => {
+    clearTimers();
+    setOpenMenu(null);
+  }, [clearTimers]);
 
   useEffect(() => {
-    if (!langMenuOpen) return;
-    const handlePointerDown = (e: MouseEvent) => {
-      if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
-        setLangMenuOpen(false);
+    closeImmediately();
+  }, [pathname, closeImmediately]);
+
+  useEffect(() => {
+    const onKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape' && openMenu) {
+        closeImmediately();
       }
     };
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setLangMenuOpen(false);
-    };
-    document.addEventListener('mousedown', handlePointerDown);
-    window.addEventListener('keydown', handleEsc);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      window.removeEventListener('keydown', handleEsc);
-    };
-  }, [langMenuOpen]);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [openMenu, closeImmediately]);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        const y = window.scrollY;
+        const delta = y - lastScrollYRef.current;
+        setScrolled(y > 8);
 
-  const firstName =
-    profile?.display_name?.trim().split(/\s+/)[0] ||
+        if (y <= 64) {
+          setHiddenOnScroll(false);
+        } else if (delta > 8 && !openMenu && !headerFocused) {
+          setHiddenOnScroll(true);
+        } else if (delta < -6) {
+          setHiddenOnScroll(false);
+        }
+        lastScrollYRef.current = y;
+      });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [openMenu, headerFocused]);
+
+  useEffect(() => clearTimers, [clearTimers]);
+
+  const handleTriggerKeyDown = (
+    e: KeyboardEvent<HTMLAnchorElement>,
+    slug: PrecisionCollectionSlug
+  ) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      clearTimers();
+      setOpenMenu(slug);
+    } else if (e.key === 'Escape') {
+      closeImmediately();
+    }
+  };
+
+  const displayName =
+    profile?.display_name ||
+    (user?.user_metadata?.full_name as string | undefined) ||
     user?.email?.split('@')[0] ||
     'Account';
+  const avatarUrl =
+    profile?.avatar_url || (user?.user_metadata?.avatar_url as string | undefined) || null;
+  const initials = displayName.trim().slice(0, 1).toUpperCase();
 
-  const avatarInitial = firstName.charAt(0).toUpperCase();
-  const isCollectionsRoute =
-    pathname === '/collections' || pathname.startsWith('/collections/');
+  const shouldHide = hiddenOnScroll && !openMenu && !headerFocused;
+
+  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `inline-flex items-center gap-1 h-9 px-2.5 rounded-full text-[14px] font-medium transition-colors whitespace-nowrap ${
+      isActive ? 'text-ink bg-sunken/80' : 'text-ink-2 hover:text-ink hover:bg-sunken/50'
+    }`;
 
   return (
     <header
-      className={`sticky top-0 z-[var(--z-header)] kv-glass border-b transition-colors duration-200 ${
-        scrolled ? 'border-line shadow-[0_1px_12px_rgba(17,17,17,0.035)]' : 'border-transparent'
+      onFocusCapture={() => setHeaderFocused(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setHeaderFocused(false);
+          closeImmediately();
+        }
+      }}
+      style={{
+        transform: shouldHide ? 'translateY(-100%)' : 'translateY(0)',
+      }}
+      className={`sticky top-0 z-[var(--z-header)] w-full kv-frosted transition-transform duration-200 ease-[var(--ease-out-quint)] will-change-transform ${
+        scrolled ? 'border-b border-hairline' : 'border-b border-transparent'
       }`}
     >
-      <div className="kv-container">
-        <div className="h-[52px] sm:h-[54px] flex items-center justify-between gap-4">
-          {/* ZONE 1: Single-Element Wordmark */}
+      {/* Desktop bar (>=1024px, 56px) */}
+      <div className="hidden lg:flex kv-container-wide h-[56px] items-center justify-between gap-4">
+        <div className="flex items-center gap-6 min-w-0">
           <Link
             to="/"
             viewTransition
             aria-label="Kinvai home"
-            className="inline-flex items-center h-9 pr-2 shrink-0 hover:opacity-70 transition-opacity"
+            className="inline-flex items-center h-9 px-1 rounded-[10px] hover:opacity-85 transition-opacity shrink-0"
           >
-            <Logo height={19} />
+            <Logo height={21} />
           </Link>
 
-          {/* ZONE 2: Centered Clean Text Navigation (Desktop >= 1024px) */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden lg:flex items-center justify-center gap-8 text-[13px] font-medium tracking-[-0.005em]"
-          >
-            <NavLink
-              to="/shop"
-              viewTransition
-              className={({ isActive }) =>
-                `py-2 whitespace-nowrap shrink-0 transition-colors ${
-                  isActive ? 'text-ink font-semibold' : 'text-ink-2 hover:text-ink'
-                }`
-              }
-            >
-              {t('nav.store')}
+          <nav aria-label="Primary" className="flex items-center gap-1">
+            <NavLink to="/shop" viewTransition className={navLinkClass}>
+              Tools
             </NavLink>
 
-            <button
-              id="kv-collections-trigger"
-              type="button"
-              aria-expanded={megaOpen}
-              aria-controls={megaId}
-              onMouseEnter={scheduleMegaOpen}
-              onMouseLeave={scheduleMegaClose}
-              onClick={() => {
-                clearMegaTimers();
-                setMegaOpen((prev) => !prev);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape' && megaOpen) {
-                  e.preventDefault();
-                  closeMegaImmediate(true);
-                }
-              }}
-              className={`inline-flex items-center gap-1 py-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                megaOpen || isCollectionsRoute
-                  ? 'text-ink font-semibold'
-                  : 'text-ink-2 hover:text-ink'
-              }`}
-            >
-              <span>{t('nav.collections')}</span>
-              <ChevronDown
-                size={13}
-                strokeWidth={1.85}
-                aria-hidden="true"
-                className={`transition-transform duration-200 ${megaOpen ? 'rotate-180' : ''}`}
-              />
-            </button>
+            {COLLECTION_NAV_ITEMS.map((col) => {
+              const isOpen = openMenu === col.slug;
+              const isRouteActive = pathname === `/collections/${col.slug}`;
+              return (
+                <div
+                  key={col.slug}
+                  className="relative"
+                  onMouseEnter={() => scheduleOpen(col.slug)}
+                  onMouseLeave={scheduleClose}
+                >
+                  <Link
+                    to={`/collections/${col.slug}`}
+                    viewTransition
+                    aria-expanded={isOpen}
+                    aria-haspopup="menu"
+                    onKeyDown={(e) => handleTriggerKeyDown(e, col.slug)}
+                    className={`inline-flex items-center gap-1 h-9 px-2.5 rounded-full text-[14px] font-medium transition-colors whitespace-nowrap ${
+                      isRouteActive || isOpen
+                        ? 'text-ink bg-sunken/80'
+                        : 'text-ink-2 hover:text-ink hover:bg-sunken/50'
+                    }`}
+                  >
+                    <span>{col.label}</span>
+                    <ChevronDown
+                      size={13}
+                      strokeWidth={2}
+                      aria-hidden="true"
+                      className={`transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}
+                    />
+                  </Link>
 
-            <NavLink
-              to="/how-it-works"
-              viewTransition
-              className={({ isActive }) =>
-                `py-2 whitespace-nowrap shrink-0 transition-colors ${
-                  isActive ? 'text-ink font-semibold' : 'text-ink-2 hover:text-ink'
-                }`
-              }
-            >
-              {t('nav.howItWorks')}
+                  <CollectionNavMenu
+                    collectionSlug={isOpen ? col.slug : null}
+                    onClose={closeImmediately}
+                    onMouseEnter={() => {
+                      clearTimers();
+                      setOpenMenu(col.slug);
+                    }}
+                    onMouseLeave={scheduleClose}
+                  />
+                </div>
+              );
+            })}
+
+            <NavLink to="/pass" viewTransition className={navLinkClass}>
+              Pass
             </NavLink>
 
-            <NavLink
-              to="/saved"
-              viewTransition
-              className={({ isActive }) =>
-                `inline-flex items-center gap-1.5 py-2 whitespace-nowrap shrink-0 transition-colors ${
-                  isActive ? 'text-ink font-semibold' : 'text-ink-2 hover:text-ink'
-                }`
-              }
-            >
-              <span>{t('nav.saved')}</span>
-              {savedIds.length > 0 && (
-                <span className="font-mono text-[10.5px] tabular-nums text-brand font-semibold">
-                  {savedIds.length}
-                </span>
-              )}
+            <NavLink to="/how-it-works" viewTransition className={navLinkClass}>
+              How it works
             </NavLink>
           </nav>
-
-          {/* ZONE 3: Pure Apple-Minimal Icon Controls (Search · Language · Bag · Account) */}
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-            {/* Pure Apple-Style Magnifying Glass Search Button (Zero clutter text) */}
-            <button
-              type="button"
-              onClick={() => setCommandSearchOpen(!commandSearchOpen)}
-              aria-label={t('nav.search')}
-              aria-expanded={commandSearchOpen}
-              className="w-9 h-9 rounded-full inline-flex items-center justify-center text-ink-2 hover:text-ink hover:bg-black/[0.045] transition-colors cursor-pointer"
-            >
-              <Search size={17} strokeWidth={1.75} aria-hidden="true" />
-            </button>
-
-            {/* Minimal Optional Language Selector */}
-            <div ref={langMenuRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setLangMenuOpen((prev) => !prev)}
-                aria-expanded={langMenuOpen}
-                aria-haspopup="listbox"
-                aria-label={`${t('nav.language')}: ${currentLanguage.nativeName}`}
-                className="inline-flex items-center gap-1 h-9 px-2 rounded-full text-ink-2 hover:text-ink hover:bg-black/[0.045] transition-colors cursor-pointer"
-              >
-                <Globe size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span className="text-[11.5px] font-medium tracking-[0.02em]">
-                  {currentLanguage.shortLabel}
-                </span>
-              </button>
-
-              {langMenuOpen && (
-                <div
-                  role="listbox"
-                  aria-label={t('nav.language')}
-                  className="absolute right-0 mt-2 w-44 rounded-[16px] bg-white/98 backdrop-blur-xl border border-line shadow-[var(--shadow-float)] p-1.5 z-[var(--z-tooltip)]"
-                >
-                  {languages.map((option) => {
-                    const selected = option.code === lang;
-                    return (
-                      <button
-                        key={option.code}
-                        type="button"
-                        role="option"
-                        aria-selected={selected}
-                        onClick={() => {
-                          setLang(option.code);
-                          setLangMenuOpen(false);
-                        }}
-                        className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-[10px] text-left text-[13px] transition-colors cursor-pointer ${
-                          selected
-                            ? 'bg-page text-ink font-semibold'
-                            : 'text-ink-2 hover:bg-page/70 hover:text-ink'
-                        }`}
-                      >
-                        <span>{option.nativeName}</span>
-                        {selected && (
-                          <Check size={14} strokeWidth={2.2} className="text-brand shrink-0" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Shopping Bag */}
-            <button
-              id="kv-header-cart-btn"
-              type="button"
-              onClick={() => setCartOpen(true)}
-              aria-label={items.length > 0 ? `Open bag (${items.length})` : 'Open bag'}
-              className="relative w-9 h-9 rounded-full inline-flex items-center justify-center text-ink-2 hover:text-ink hover:bg-black/[0.045] transition-colors cursor-pointer"
-            >
-              <ShoppingBag size={17} strokeWidth={1.75} aria-hidden="true" />
-              {items.length > 0 && (
-                <span
-                  aria-hidden="true"
-                  className="absolute top-0.5 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-brand text-white font-mono text-[9.5px] font-semibold tabular-nums inline-flex items-center justify-center"
-                >
-                  {items.length}
-                </span>
-              )}
-            </button>
-
-            {/* Sign in / Account */}
-            <div className="hidden sm:flex items-center pl-2 ml-1 border-l border-line">
-              {authLoading ? (
-                <Skeleton className="w-16 h-7" rounded="pill" />
-              ) : user ? (
-                <Link
-                  to="/account"
-                  viewTransition
-                  className="inline-flex items-center gap-2 h-8 pl-1 pr-2.5 rounded-full hover:bg-black/[0.045] text-[12.5px] font-medium text-ink transition-colors max-w-[140px]"
-                >
-                  {profile?.avatar_url ? (
-                    <img
-                      src={profile.avatar_url}
-                      alt=""
-                      width={22}
-                      height={22}
-                      referrerPolicy="no-referrer"
-                      className="w-[22px] h-[22px] rounded-full object-cover border border-line shrink-0"
-                    />
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      className="w-[22px] h-[22px] rounded-full bg-ink text-white text-[10.5px] font-semibold inline-flex items-center justify-center shrink-0"
-                    >
-                      {avatarInitial}
-                    </span>
-                  )}
-                  <span className="truncate">{firstName}</span>
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => openSignInSheet(`${pathname}${search}`)}
-                  className="h-8 px-3.5 rounded-full bg-ink text-white hover:bg-brand text-[12.5px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer kv-press"
-                >
-                  {t('nav.signIn')}
-                </button>
-              )}
-            </div>
-          </div>
         </div>
 
-        {/* Sub-nav category row on /shop and /collections */}
-        <CategoryPillRow />
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setCommandSearchOpen(true)}
+            aria-label="Search tools and collections"
+            className="w-[200px] h-9 px-3 rounded-full bg-surface border border-hairline hover:border-hairline-strong text-ink-2 hover:text-ink flex items-center justify-between gap-2 text-[13.5px] transition-colors cursor-pointer"
+          >
+            <span className="inline-flex items-center gap-2 truncate">
+              <Search size={14} strokeWidth={1.9} className="text-ink-2 shrink-0" aria-hidden="true" />
+              <span>Search</span>
+            </span>
+            <KbdHint>⌘K</KbdHint>
+          </button>
+
+          <Link
+            to="/saved"
+            viewTransition
+            aria-label={`Saved (${savedIds.length})`}
+            className="relative inline-flex items-center justify-center w-9 h-9 rounded-full text-ink-2 hover:text-ink hover:bg-sunken/70 transition-colors"
+          >
+            <Heart size={18} strokeWidth={1.85} aria-hidden="true" />
+            {savedIds.length > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-accent"
+              />
+            )}
+          </Link>
+
+          <button
+            type="button"
+            data-cart-target="true"
+            onClick={() => setCartOpen(true)}
+            aria-label={`Open bag (${items.length})`}
+            className="relative inline-flex items-center justify-center h-9 px-2.5 gap-1.5 rounded-full text-ink hover:bg-sunken/70 transition-colors cursor-pointer"
+          >
+            <ShoppingBag size={18} strokeWidth={1.85} aria-hidden="true" />
+            {items.length > 0 && (
+              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-ink text-canvas font-mono text-[10.5px] font-medium tabular-nums inline-flex items-center justify-center">
+                {items.length}
+              </span>
+            )}
+          </button>
+
+          {authLoading ? (
+            <Skeleton className="w-[82px] h-9 rounded-full" />
+          ) : user ? (
+            <Link
+              to="/account"
+              viewTransition
+              aria-label={`Account: ${displayName}`}
+              className="inline-flex items-center gap-2 h-9 pl-1.5 pr-3 rounded-full bg-surface border border-hairline hover:border-hairline-strong transition-colors"
+            >
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt=""
+                  className="w-6 h-6 rounded-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <span className="w-6 h-6 rounded-full bg-ink text-canvas text-xs font-semibold inline-flex items-center justify-center">
+                  {initials}
+                </span>
+              )}
+              <span className="text-[13.5px] font-medium text-ink max-w-[92px] truncate">
+                {displayName}
+              </span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => openSignInSheet(pathname)}
+              className="inline-flex items-center justify-center h-9 px-4 rounded-full bg-ink text-canvas text-[13.5px] font-medium hover:bg-ink-soft transition-colors cursor-pointer whitespace-nowrap"
+            >
+              Sign in
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Desktop Collections Mega Panel */}
-      <CollectionsMegaPanel
-        open={megaOpen}
-        onClose={closeMegaImmediate}
-        onMouseEnter={clearMegaTimers}
-        onMouseLeave={scheduleMegaClose}
-        panelId={megaId}
-      />
+      {/* Mobile bar (<1024px, 52px) */}
+      <div className="flex lg:hidden kv-container h-[52px] items-center justify-between gap-2">
+        <Link
+          to="/"
+          viewTransition
+          aria-label="Kinvai home"
+          className="inline-flex items-center min-h-[44px] pr-2"
+        >
+          <Logo height={20} />
+        </Link>
+
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setCommandSearchOpen(true)}
+            aria-label="Search tools"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-full text-ink hover:bg-sunken/70 transition-colors cursor-pointer"
+          >
+            <Search size={19} strokeWidth={1.85} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            data-cart-target="true"
+            onClick={() => setCartOpen(true)}
+            aria-label={`Open bag (${items.length})`}
+            className="relative inline-flex items-center justify-center w-11 h-11 rounded-full text-ink hover:bg-sunken/70 transition-colors cursor-pointer"
+          >
+            <ShoppingBag size={19} strokeWidth={1.85} aria-hidden="true" />
+            {items.length > 0 && (
+              <span className="absolute top-1.5 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-ink text-canvas font-mono text-[10px] font-medium tabular-nums inline-flex items-center justify-center">
+                {items.length}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
     </header>
   );
 }

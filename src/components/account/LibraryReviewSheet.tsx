@@ -93,7 +93,7 @@ export function LibraryReviewSheet({
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
         {isEditing && (
-          <div className="rounded-[18px] bg-page border border-line px-4 py-3 flex items-center justify-between gap-3">
+          <div className="rounded-[20px] bg-page border border-line px-4 py-3 flex items-center justify-between gap-3">
             <span className="text-xs text-ink-2 leading-relaxed">
               Saving edits returns your review to moderation before republishing.
             </span>
@@ -169,7 +169,7 @@ export function LibraryReviewSheet({
         {errorMessage && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-[16px] bg-error-bg text-error px-3.5 py-2.5 text-xs leading-relaxed"
+            className="flex items-start gap-2 rounded-[14px] bg-error-bg text-error px-3.5 py-2.5 text-xs leading-relaxed"
           >
             <AlertCircle size={15} strokeWidth={1.75} className="shrink-0 mt-0.5" aria-hidden="true" />
             <span>{errorMessage}</span>

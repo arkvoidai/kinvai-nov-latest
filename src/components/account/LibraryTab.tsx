@@ -264,7 +264,7 @@ export function LibraryTab({
               <div className="flex flex-col sm:flex-row gap-4 sm:gap-5">
                 {/* Tinted Cover */}
                 <div
-                  className={`w-full sm:w-[144px] shrink-0 rounded-[22px] border p-2.5 self-start ${tintFrame}`}
+                  className={`w-full sm:w-[144px] shrink-0 rounded-[20px] border p-2.5 self-start ${tintFrame}`}
                 >
                   <ProductCover
                     product={product}
@@ -365,7 +365,7 @@ export function LibraryTab({
               {isError && (
                 <div
                   role="alert"
-                  className="flex items-start justify-between gap-3 rounded-[16px] bg-error-bg text-error px-3.5 py-2.5 text-xs leading-relaxed"
+                  className="flex items-start justify-between gap-3 rounded-[14px] bg-error-bg text-error px-3.5 py-2.5 text-xs leading-relaxed"
                 >
                   <div className="flex items-start gap-2 min-w-0">
                     <AlertCircle size={15} strokeWidth={1.75} className="shrink-0 mt-0.5" aria-hidden="true" />

@@ -1,10 +1,11 @@
 import type { Request, Response, NextFunction } from 'express';
+import { checkUserIsAdmin } from '../lib/adminAuth.ts';
 import { getSupabaseAdmin } from '../services/supabaseAdmin.ts';
 
 /**
- * Verifies the caller via Supabase Bearer access token and checks `profiles.is_admin === true`.
- * Rejects every unauthenticated, invalid, unconfigured, or non-admin caller with HTTP 404
- * so private admin API endpoints reveal nothing to non-admins.
+ * Verifies the caller via Supabase Bearer access token and checks admin privileges
+ * via the shared defensive helper (`profiles.is_admin === true` or `profiles.role === 'admin'`).
+ * Rejects every unauthenticated, invalid, unconfigured, or non-admin caller with HTTP 404.
  */
 export async function requireAdmin(req: Request, res: Response, next: NextFunction): Promise<void> {
   const authHeader = req.headers.authorization;
@@ -33,13 +34,9 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
     }
 
     const userId = userData.user.id;
-    const { data: profile, error: profileError } = await supabaseAdmin
-      .from('profiles')
-      .select('id, is_admin')
-      .eq('id', userId)
-      .maybeSingle();
+    const isAdmin = await checkUserIsAdmin(supabaseAdmin, userId);
 
-    if (profileError || !profile || profile.is_admin !== true) {
+    if (!isAdmin) {
       res.status(404).json({ error: 'Not found.' });
       return;
     }

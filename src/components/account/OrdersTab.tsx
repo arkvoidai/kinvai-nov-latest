@@ -161,7 +161,7 @@ export function OrdersTab({ orders, loading, error, onRetry }: OrdersTabProps) {
                 >
                   <div className="px-4 sm:px-6 py-4 sm:py-5 flex flex-col gap-4">
                     {refundNotice && (
-                      <div className="flex items-start gap-2.5 rounded-[16px] bg-surface border border-line px-3.5 py-3 text-xs sm:text-sm text-ink-2 leading-relaxed">
+                      <div className="flex items-start gap-2.5 rounded-[14px] bg-surface border border-line px-3.5 py-3 text-xs sm:text-sm text-ink-2 leading-relaxed">
                         <Info
                           size={16}
                           strokeWidth={1.75}
@@ -183,7 +183,7 @@ export function OrdersTab({ orders, loading, error, onRetry }: OrdersTabProps) {
                     {order.items.length > 0 ? (
                       <div>
                         <span className="type-label text-ink-2 block mb-2.5">Order items</span>
-                        <ul className="divide-y divide-line rounded-[18px] bg-surface border border-line px-4">
+                        <ul className="divide-y divide-line rounded-[20px] bg-surface border border-line px-4">
                           {order.items.map((item) => {
                             const slug = item.product_id
                               ? slugByProductId.get(item.product_id)

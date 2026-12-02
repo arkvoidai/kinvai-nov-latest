@@ -12,7 +12,7 @@ import type { Session, User } from '@supabase/supabase-js';
 import { getPublicConfig, isGoogleOAuthConfigured } from '../config';
 import { ProfileSchema, type Profile } from '../data/types';
 import { getSupabaseBrowserClient } from '../supabase/client';
-import { buildOAuthRedirectUrl, validateNextPath } from './authHelpers';
+import { buildOAuthRedirectUrl, isProfileAdmin, validateNextPath } from './authHelpers';
 
 export type AuthProviderMode = 'supabase' | 'google' | 'unconfigured';
 
@@ -68,6 +68,7 @@ function buildDirectUser(payload: DirectGoogleUserPayload): { user: User; profil
     avatar_url: payload.picture ?? null,
     country_code: null,
     is_admin: false,
+    role: null,
   };
 
   return { user, profile };
@@ -81,45 +82,55 @@ function isTrustedOAuthOrigin(origin: string): boolean {
     if (parsed.hostname.endsWith('.run.app')) return true;
     if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') return true;
     const cfg = getPublicConfig();
-    if (cfg.appUrl) {
-      const appOrigin = new URL(cfg.appUrl).origin;
-      if (origin === appOrigin) return true;
-    }
-    if (cfg.siteUrl) {
-      const siteOrigin = new URL(cfg.siteUrl).origin;
-      if (origin === siteOrigin) return true;
-    }
+    if (cfg.appUrl && origin === new URL(cfg.appUrl).origin) return true;
+    if (cfg.siteUrl && origin === new URL(cfg.siteUrl).origin) return true;
   } catch {
     return false;
   }
   return false;
 }
 
+/**
+ * Defensively queries `profiles` using named columns and tolerates missing optional `role` or `is_admin`.
+ */
 async function fetchUserProfile(userId: string): Promise<Profile | null> {
   const client = getSupabaseBrowserClient();
   if (!client) return null;
-  try {
-    const { data, error } = await client
-      .from('profiles')
-      .select('id, display_name, avatar_url, country_code, is_admin')
-      .eq('id', userId)
-      .maybeSingle();
 
-    if (error || !data) return null;
-    const parsed = ProfileSchema.safeParse(data);
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
+  const columnSets = [
+    'id, display_name, avatar_url, country_code, is_admin, role',
+    'id, display_name, avatar_url, country_code, is_admin',
+    'id, display_name, avatar_url, country_code, role',
+    'id, display_name, avatar_url',
+  ];
+
+  for (const cols of columnSets) {
+    try {
+      const { data, error } = await client
+        .from('profiles')
+        .select(cols)
+        .eq('id', userId)
+        .maybeSingle();
+
+      if (!error) {
+        if (!data) return null;
+        const parsed = ProfileSchema.safeParse(data);
+        return parsed.success ? parsed.data : null;
+      }
+    } catch {
+      return null;
+    }
   }
+  return null;
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [serverGoogleReady, setServerGoogleReady] = useState<boolean>(() => isGoogleOAuthConfigured());
-
-  // Signed direct Google OAuth token kept strictly in memory (never localStorage)
+  const [serverGoogleReady, setServerGoogleReady] = useState<boolean>(() =>
+    isGoogleOAuthConfigured()
+  );
   const directTokenRef = useRef<string | null>(null);
 
   const client = getSupabaseBrowserClient();
@@ -179,7 +190,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Boot session restoration (Supabase + Direct Google OAuth)
   useEffect(() => {
     let active = true;
 
@@ -199,9 +209,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       await hydrateDirectSession();
-      if (active) {
-        setLoading(false);
-      }
+      if (active) setLoading(false);
     };
 
     void init();
@@ -234,7 +242,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [client, hydrateDirectSession, syncSupabaseSession]);
 
-  // Listen for OAuth popup completion messages (works inside AI Studio iframe & standalone windows)
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       if (!isTrustedOAuthOrigin(event.origin)) return;
@@ -244,7 +251,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             provider?: 'google' | 'supabase';
             token?: string;
             user?: DirectGoogleUserPayload;
-            next?: string;
           }
         | undefined;
       if (!data || data.type !== 'OAUTH_AUTH_SUCCESS') return;
@@ -272,13 +278,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (redirectPath = '/account'): Promise<AuthSignInResult> => {
       const safeNext = validateNextPath(redirectPath, '/account');
 
-      // Path 1: Direct Google OAuth 2.0 via backend popup flow
-      if (!client && serverGoogleReady) {
+      if (client) {
+        const { siteUrl } = getPublicConfig();
+        const origin = typeof window !== 'undefined' ? window.location.origin : '';
+        const redirectTo = buildOAuthRedirectUrl(siteUrl, safeNext, origin);
+        const insideIframe = typeof window !== 'undefined' && window.self !== window.top;
+
+        if (insideIframe) {
+          const { data, error } = await client.auth.signInWithOAuth({
+            provider: 'google',
+            options: { redirectTo, skipBrowserRedirect: true },
+          });
+          if (error || !data?.url) {
+            return { error: "We couldn't start Google sign-in right now. Try again." };
+          }
+          window.location.assign(data.url);
+          return { error: null };
+        }
+
+        const { error } = await client.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo },
+        });
+        return {
+          error: error ? "We couldn't start Google sign-in right now. Try again." : null,
+        };
+      }
+
+      if (serverGoogleReady) {
         try {
-          const res = await fetch(
-            `/api/auth/google/url?next=${encodeURIComponent(safeNext)}`,
-            { credentials: 'include' }
-          );
+          const res = await fetch(`/api/auth/google/url?next=${encodeURIComponent(safeNext)}`, {
+            credentials: 'include',
+          });
           const payload = (await res.json()) as {
             url?: string;
             error?: string;
@@ -290,88 +321,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               setServerGoogleReady(false);
               return { error: null, needsSetup: true };
             }
-            return {
-              error: payload.error || 'Could not start Google sign-in. Please try again.',
-            };
+            return { error: payload.error || 'Could not start Google sign-in. Try again.' };
           }
 
-          const width = 520;
-          const height = 640;
-          const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - width) / 2));
-          const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - height) / 2));
-          const popup = window.open(
-            payload.url,
-            'kinvai_google_oauth',
-            `width=${width},height=${height},left=${left},top=${top},popup=yes,noopener=no`
-          );
-
-          if (!popup) {
-            return {
-              error: 'Your browser blocked the sign-in window. Please allow popups for this site and try again.',
-            };
-          }
-
+          window.location.assign(payload.url);
           return { error: null };
         } catch {
-          return {
-            error: "We couldn't reach the authentication service right now. Please try again.",
-          };
+          return { error: "We couldn't reach the authentication service. Try again." };
         }
       }
 
-      // Path 2: Supabase Google OAuth (popup-friendly inside iframes, direct redirect standalone)
-      if (client) {
-        const { siteUrl } = getPublicConfig();
-        const origin = typeof window !== 'undefined' ? window.location.origin : '';
-        const redirectTo = buildOAuthRedirectUrl(siteUrl, safeNext, origin);
-        const insideIframe = typeof window !== 'undefined' && window.self !== window.top;
-
-        if (insideIframe) {
-          const { data, error } = await client.auth.signInWithOAuth({
-            provider: 'google',
-            options: {
-              redirectTo,
-              skipBrowserRedirect: true,
-            },
-          });
-          if (error || !data?.url) {
-            return {
-              error: "We couldn't start Google sign-in right now. Please try again.",
-            };
-          }
-          const width = 520;
-          const height = 640;
-          const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - width) / 2));
-          const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - height) / 2));
-          const popup = window.open(
-            data.url,
-            'kinvai_supabase_google_oauth',
-            `width=${width},height=${height},left=${left},top=${top},popup=yes,noopener=no`
-          );
-          if (!popup) {
-            return {
-              error: 'Your browser blocked the sign-in window. Please allow popups and try again.',
-            };
-          }
-          return { error: null };
-        }
-
-        const { error } = await client.auth.signInWithOAuth({
-          provider: 'google',
-          options: { redirectTo },
-        });
-        return {
-          error: error
-            ? "We couldn't start Google sign-in right now. Please try again."
-            : null,
-        };
-      }
-
-      // Path 3: Neither Supabase nor Direct Google OAuth secrets are set yet
-      return {
-        error: null,
-        needsSetup: true,
-      };
+      return { error: null, needsSetup: true };
     },
     [client, serverGoogleReady]
   );
@@ -392,14 +352,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const { error } = await client.auth.signOut();
         if (error) {
-          return {
-            error: "We couldn't sign you out right now. Please try again.",
-          };
+          return { error: "We couldn't sign you out right now. Try again." };
         }
       } catch {
-        return {
-          error: "We couldn't sign you out right now. Please try again.",
-        };
+        return { error: "We couldn't sign you out right now. Try again." };
       }
     }
 
@@ -412,9 +368,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!user) return;
     if (client) {
       const nextProfile = await fetchUserProfile(user.id);
-      if (nextProfile) {
-        setProfile(nextProfile);
-      }
+      if (nextProfile) setProfile(nextProfile);
     } else {
       await hydrateDirectSession();
     }
@@ -436,7 +390,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       profile,
-      isAdmin: Boolean(profile?.is_admin),
+      isAdmin: isProfileAdmin(profile),
       loading,
       configured,
       authMode,

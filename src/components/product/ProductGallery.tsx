@@ -252,7 +252,7 @@ export function ProductGallery({
   if (!isDesktop) {
     return (
       <div className="flex flex-col gap-3" data-gallery-mode="mobile">
-        <div className="relative rounded-[18px] bg-stone overflow-hidden border border-line">
+        <div className="relative rounded-[20px] bg-stone overflow-hidden border border-line">
           {/* Floating Back (left), Save + Share (right) */}
           <div className="absolute top-3.5 left-3.5 right-3.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
             <div className="pointer-events-auto">
@@ -423,7 +423,7 @@ export function ProductGallery({
   return (
     <div className="flex flex-col gap-3.5" data-gallery-mode="desktop">
       {/* Main Architectural Studio Stage */}
-      <div className="relative rounded-[18px] bg-stone border border-line p-5 xl:p-7 flex flex-col items-center justify-center overflow-hidden">
+      <div className="relative rounded-[20px] bg-stone border border-line p-5 xl:p-7 flex flex-col items-center justify-center overflow-hidden">
         {/* Top-left unboxed editorial label + Top-right Save & Share */}
         <div className="w-full flex items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-3">

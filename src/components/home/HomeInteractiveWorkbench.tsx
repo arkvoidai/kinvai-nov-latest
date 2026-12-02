@@ -544,7 +544,7 @@ export function HomeInteractiveWorkbench({ products }: HomeInteractiveWorkbenchP
               }`}
             >
               <div
-                className={`w-full max-w-[380px] rounded-[16px] bg-surface border border-line shadow-[var(--shadow-card)] transition-all duration-200 ${
+                className={`w-full max-w-[380px] rounded-[14px] bg-surface border border-line shadow-[var(--shadow-card)] transition-all duration-200 ${
                   uiDensity === 'gallery' ? 'p-7 gap-5' : 'p-4 gap-3'
                 } flex flex-col`}
               >

@@ -20,7 +20,8 @@ export const ProfileSchema = z.object({
   display_name: z.string().nullable().optional().default(null),
   avatar_url: z.string().nullable().optional().default(null),
   country_code: z.string().nullable().optional().default(null),
-  is_admin: z.boolean().default(false),
+  is_admin: z.boolean().optional().default(false),
+  role: z.string().nullable().optional().default(null),
 });
 export type Profile = z.infer<typeof ProfileSchema>;
 

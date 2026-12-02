@@ -34,8 +34,6 @@ export function buildOAuthRedirectUrl(
   const configuredOrigin = (siteUrl || '').trim().replace(/\/+$/, '');
   const runtimeOrigin = (windowOrigin || '').trim().replace(/\/+$/, '');
 
-  // Prefer the configured siteUrl when running on production domain, otherwise keep runtime origin
-  // so local / preview callbacks return cleanly to the active host.
   const base =
     configuredOrigin && (!runtimeOrigin || runtimeOrigin === configuredOrigin)
       ? configuredOrigin
@@ -45,15 +43,27 @@ export function buildOAuthRedirectUrl(
 }
 
 /**
- * Safely detects whether the application is currently rendered inside an iframe
- * (e.g., AI Studio preview) where third-party OAuth providers block embedded redirects.
+ * Safely detects whether the application is currently rendered inside an iframe.
  */
 export function isRunningInIframe(): boolean {
   if (typeof window === 'undefined') return false;
   try {
     return window.self !== window.top;
   } catch {
-    // Cross-origin frame access throws SecurityError -> definitely inside an iframe
     return true;
   }
+}
+
+/**
+ * Mirrors server-side admin check: accepts either `is_admin === true` or `role === 'admin'`.
+ */
+export function isProfileAdmin(
+  profile: { is_admin?: boolean | null; role?: string | null } | null | undefined
+): boolean {
+  if (!profile) return false;
+  if (profile.is_admin === true) return true;
+  if (typeof profile.role === 'string' && profile.role.trim().toLowerCase() === 'admin') {
+    return true;
+  }
+  return false;
 }

@@ -219,7 +219,7 @@ export function HomeDisciplineAtelier({ collections, products }: HomeDisciplineA
               animate={{ opacity: 1, y: 0 }}
               exit={reduced ? { opacity: 1 } : { opacity: 0, y: -6 }}
               transition={{ duration: 0.28, ease: KINVAI_EASE }}
-              className="rounded-[18px] bg-surface border border-line shadow-[var(--shadow-card)] overflow-hidden h-full flex flex-col justify-between"
+              className="rounded-[20px] bg-surface border border-line shadow-[var(--shadow-card)] overflow-hidden h-full flex flex-col justify-between"
             >
               {activeImage && (
                 <div className="aspect-[16/10] w-full overflow-hidden bg-stone border-b border-line">

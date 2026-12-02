@@ -6,17 +6,16 @@ export interface LogoProps extends SVGProps<SVGSVGElement> {
 }
 
 /**
- * Kinvai wordmark: precision lowercase "kinvai" in Plus Jakarta Sans 700,
- * dynamically adapting to Light and Dark themes via currentColor.
+ * Kinvai wordmark: lowercase "kinvai" in Geist Variable 650 with #FF5B1F accent dot.
  */
 export function Logo({ inverted = false, height = 22, className = '', ...rest }: LogoProps) {
-  const wordFill = inverted ? '#F9F8F6' : 'currentColor';
-  const width = Math.round((height / 24) * 74);
+  const wordFill = inverted ? '#F5F5F3' : 'currentColor';
+  const width = Math.round((height / 24) * 72);
 
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 74 24"
+      viewBox="0 0 72 24"
       width={width}
       height={height}
       role="img"
@@ -28,14 +27,14 @@ export function Logo({ inverted = false, height = 22, className = '', ...rest }:
         x="0"
         y="19"
         fill={wordFill}
-        fontFamily="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif"
-        fontWeight="700"
-        fontSize="21.5"
+        fontFamily="'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif"
+        fontWeight="650"
+        fontSize="21"
         letterSpacing="-0.04em"
       >
         kinvai
       </text>
-      <circle cx="66" cy="17.2" r="2.2" fill="var(--brand)" />
+      <circle cx="64.5" cy="17.2" r="2.2" fill="var(--accent)" />
     </svg>
   );
 }

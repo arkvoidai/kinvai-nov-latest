@@ -26,7 +26,11 @@ seoRouter.get('/sitemap.xml', (_req, res) => {
   const staticPaths = [
     '/',
     '/shop',
+    '/pass',
     '/collections',
+    '/collections/money',
+    '/collections/play',
+    '/collections/ai',
     '/about',
     '/how-it-works',
     '/support',

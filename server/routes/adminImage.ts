@@ -1,13 +1,19 @@
 import express, { Router } from 'express';
 import { z } from 'zod';
-import { MemoryRateLimiter } from '../lib/rateLimit.ts';
+import { createRateLimitMiddleware, MemoryRateLimiter } from '../lib/rateLimit.ts';
 import { requireAdmin } from '../middleware/requireAdmin.ts';
 import { GeminiServiceError, generateProductCoverImage } from '../services/gemini.ts';
 
 export const adminImageRouter = Router();
 
-// Allow larger JSON bodies on this route specifically for optional referenceImageBase64 edits
+// Allow larger JSON bodies strictly on this route for optional referenceImageBase64 edits
 adminImageRouter.use(express.json({ limit: '10mb' }));
+
+const ipImageLimiter = createRateLimitMiddleware({
+  windowMs: 60_000,
+  maxRequests: 20,
+  keyPrefix: 'admin-image-ip',
+});
 
 // Per-admin rate limiter: max 6 image generations per minute
 const perAdminImageLimiter = new MemoryRateLimiter({
@@ -23,7 +29,7 @@ const GenerateImageBodySchema = z.object({
   edit: z.boolean().optional().default(false),
 });
 
-adminImageRouter.post('/generate', requireAdmin, async (req, res) => {
+adminImageRouter.post('/generate', ipImageLimiter, requireAdmin, async (req, res) => {
   const adminUserId = typeof res.locals.adminUserId === 'string' ? res.locals.adminUserId : 'admin';
 
   const rateResult = perAdminImageLimiter.check(`admin-image:${adminUserId}`);
@@ -74,7 +80,7 @@ adminImageRouter.post('/generate', requireAdmin, async (req, res) => {
     }
 
     res.status(500).json({
-      error: 'Unable to generate image right now. Please try again.',
+      error: 'Unable to generate image right now. Try again.',
     });
   }
 });

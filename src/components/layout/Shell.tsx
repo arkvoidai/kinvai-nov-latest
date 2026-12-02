@@ -12,10 +12,10 @@ import { SignInSheet } from './SignInSheet';
 
 export function Shell() {
   return (
-    <div className="min-h-dvh flex flex-col bg-page text-ink">
+    <div className="min-h-dvh flex flex-col bg-canvas text-ink">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:text-white focus:px-4 focus:py-2 focus:text-sm"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:text-canvas focus:px-4 focus:py-2 focus:text-sm"
       >
         Skip to content
       </a>
@@ -32,10 +32,8 @@ export function Shell() {
 
       <Footer />
 
-      {/* Mobile bottom tab navigation (auto-hides on /products/:slug) */}
       <MobileBottomBar />
 
-      {/* Global overlays */}
       <CartSheet />
       <CommandSearch />
       <SignInSheet />

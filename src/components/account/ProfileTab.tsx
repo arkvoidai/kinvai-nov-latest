@@ -1,9 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { AlertCircle, ArrowRight, CheckCircle2, LifeBuoy } from 'lucide-react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
+import { AlertCircle, ArrowRight, CheckCircle2, Globe, LifeBuoy } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { COUNTRY_OPTIONS, validateProfileInput } from '../../lib/account/accountHelpers';
 import { updateUserProfile } from '../../lib/data/repository';
 import type { Profile } from '../../lib/data/types';
+import { useLanguage, type LanguageCode } from '../../lib/i18n/LanguageProvider';
 import { Button, Input, Select, TagPill, Tile, useToast } from '../primitives';
 
 export interface ProfileTabProps {
@@ -15,11 +16,13 @@ export interface ProfileTabProps {
 /**
  * Profile Tab:
  * - Edits strictly `display_name` and `country_code` on `profiles` table.
+ * - Includes language preference selector (paired with Footer language selector).
  * - Email is read-only from Google OAuth (`auth.user.email`).
- * - Links to `/support` for data or account assistance (no "Delete my data" control).
  */
 export function ProfileTab({ user, profile, onProfileUpdated }: ProfileTabProps) {
   const { toast } = useToast();
+  const { lang, setLang, languages } = useLanguage();
+  const langSelectId = useId();
 
   const initialName = profile?.display_name ?? '';
   const initialCountry = (profile?.country_code ?? '').toUpperCase();
@@ -129,7 +132,7 @@ export function ProfileTab({ user, profile, onProfileUpdated }: ProfileTabProps)
           {saveError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-[16px] bg-error-bg text-error px-3.5 py-2.5 text-xs leading-relaxed"
+              className="flex items-start gap-2 rounded-[14px] bg-error-bg text-error px-3.5 py-2.5 text-xs leading-relaxed"
             >
               <AlertCircle size={15} strokeWidth={1.75} className="shrink-0 mt-0.5" aria-hidden="true" />
               <span>{saveError}</span>
@@ -139,7 +142,7 @@ export function ProfileTab({ user, profile, onProfileUpdated }: ProfileTabProps)
           {savedFlag && !isDirty && (
             <div
               role="status"
-              className="flex items-center gap-2 rounded-[16px] bg-success-bg text-success px-3.5 py-2.5 text-xs font-medium"
+              className="flex items-center gap-2 rounded-[14px] bg-success-bg text-success px-3.5 py-2.5 text-xs font-medium"
             >
               <CheckCircle2 size={15} strokeWidth={1.75} aria-hidden="true" />
               <span>All changes saved.</span>
@@ -175,34 +178,64 @@ export function ProfileTab({ user, profile, onProfileUpdated }: ProfileTabProps)
         </form>
       </Tile>
 
-      {/* Support & Account Assistance Tile (5 cols desktop) */}
-      <Tile variant="stone" radius="xl" padding="lg" className="lg:col-span-5 flex flex-col gap-4">
-        <div className="w-11 h-11 rounded-full bg-surface border border-line text-ink inline-flex items-center justify-center">
-          <LifeBuoy size={20} strokeWidth={1.75} aria-hidden="true" />
-        </div>
-        <div>
-          <h3 className="type-h3 font-semibold text-ink">Account &amp; data help</h3>
-          <p className="text-sm text-ink-2 mt-1.5 leading-relaxed">
-            Need help with a receipt, licence transfer, privacy question, or account request? Reach
-            our team directly through support.
-          </p>
-        </div>
-        <div className="pt-1 flex flex-col items-start gap-3">
-          <Button variant="primary" size="md" to="/support">
-            <span>Contact support</span>
-            <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
-          </Button>
-          <p className="text-xs text-ink-2">
-            Direct email:{' '}
-            <a
-              href="mailto:heyarkvoid@gmail.com"
-              className="text-brand-deep underline underline-offset-2"
-            >
-              heyarkvoid@gmail.com
-            </a>
-          </p>
-        </div>
-      </Tile>
+      {/* Right Column: Language preference + Support */}
+      <div className="lg:col-span-5 flex flex-col gap-4">
+        <Tile variant="white" radius="xl" padding="lg" className="flex flex-col gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-[10px] bg-canvas border border-hairline text-ink inline-flex items-center justify-center shrink-0">
+              <Globe size={17} strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <div>
+              <h3 className="text-base font-semibold text-ink">Language</h3>
+              <p className="text-xs text-ink-2">Stored locally for this browser.</p>
+            </div>
+          </div>
+
+          <label htmlFor={langSelectId} className="sr-only">
+            Display language
+          </label>
+          <select
+            id={langSelectId}
+            value={lang}
+            onChange={(e) => setLang(e.target.value as LanguageCode)}
+            className="w-full min-h-[44px] px-3.5 rounded-[14px] bg-canvas border border-hairline text-sm font-medium text-ink focus:outline-none focus:border-ink transition-colors cursor-pointer"
+          >
+            {languages.map((opt) => (
+              <option key={opt.code} value={opt.code}>
+                {opt.nativeName} ({opt.englishName})
+              </option>
+            ))}
+          </select>
+        </Tile>
+
+        <Tile variant="stone" radius="xl" padding="lg" className="flex flex-col gap-4">
+          <div className="w-11 h-11 rounded-full bg-surface border border-hairline text-ink inline-flex items-center justify-center">
+            <LifeBuoy size={20} strokeWidth={1.75} aria-hidden="true" />
+          </div>
+          <div>
+            <h3 className="type-h3 font-semibold text-ink">Account &amp; data help</h3>
+            <p className="text-sm text-ink-2 mt-1.5 leading-relaxed">
+              Need help with a receipt, licence transfer, privacy question, or account request? Reach
+              our team directly through support.
+            </p>
+          </div>
+          <div className="pt-1 flex flex-col items-start gap-3">
+            <Button variant="primary" size="md" to="/support">
+              <span>Contact support</span>
+              <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
+            </Button>
+            <p className="text-xs text-ink-2">
+              Direct email:{' '}
+              <a
+                href="mailto:heyarkvoid@gmail.com"
+                className="text-accent-deep underline underline-offset-2"
+              >
+                heyarkvoid@gmail.com
+              </a>
+            </p>
+          </div>
+        </Tile>
+      </div>
     </div>
   );
 }

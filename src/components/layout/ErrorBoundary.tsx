@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { Button, Logo, TagPill, Tile } from '../primitives';
+import { Button, Logo, StatusChip, Tile } from '../primitives';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -18,7 +18,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(_error: Error, _info: ErrorInfo) {
-    // Error captured cleanly by UI boundary; avoid leaking stack traces to visitors
+    // Captured by UI boundary; never expose stack traces to visitors
   }
 
   handleRetry = () => {
@@ -31,23 +31,23 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     }
 
     return (
-      <div className="min-h-dvh bg-page text-ink flex items-center justify-center p-6">
+      <div className="min-h-dvh bg-canvas text-ink flex items-center justify-center p-6">
         <Tile
           variant="white"
           radius="xl"
           padding="lg"
-          className="w-full max-w-lg flex flex-col items-start gap-5 shadow-[var(--shadow-float)]"
+          className="w-full max-w-lg flex flex-col items-start gap-5 shadow-[var(--shadow-pop)]"
         >
           <Logo height={22} />
-          <TagPill tone="warning">Unexpected error</TagPill>
+          <StatusChip tone="soon">Unexpected error</StatusChip>
           <h1 className="type-h2 font-semibold text-ink">
-            Something interrupted this <span className="font-accent-serif font-normal">page.</span>
+            Something interrupted this <span className="font-normal text-ink-2">page.</span>
           </h1>
           <p className="type-body text-ink-2 prose-measure">
-            That didn&apos;t work. Try again, or write to{' '}
+            Try reloading this view, or write to{' '}
             <a
               href="mailto:heyarkvoid@gmail.com"
-              className="text-brand-deep underline underline-offset-4 hover:text-ink transition-colors"
+              className="text-accent-deep underline underline-offset-4 hover:text-ink transition-colors"
             >
               heyarkvoid@gmail.com
             </a>
@@ -57,7 +57,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <Button
               variant="primary"
               onClick={this.handleRetry}
-              icon={<RefreshCw size={18} strokeWidth={1.75} aria-hidden="true" />}
+              icon={<RefreshCw size={17} strokeWidth={1.75} aria-hidden="true" />}
             >
               Try again
             </Button>

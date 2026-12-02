@@ -1,264 +1,294 @@
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Plus, ShoppingBag, Trash2 } from 'lucide-react';
+import { Layers, ShoppingBag, Sparkles, Trash2 } from 'lucide-react';
 import { useCart, type CartItem } from '../../lib/cart/CartProvider';
 import {
-  Button,
-  IconButton,
-  PriceTag,
-  ProductCover,
-  Sheet,
-  useToast,
-} from '../primitives';
+  getToolsForCollection,
+  KINVAI_PASS_SPEC,
+  PRECISION_COLLECTIONS,
+  resolveToolSpec,
+} from '../../lib/catalog/toolsSpec';
+import { formatUsd } from '../../lib/data/format';
+import { AppIcon, Button, ChevronLink, Sheet, useToast } from '../primitives';
 
 /**
- * Apple Bag Slide-over Drawer (440px desktop) / Bottom Sheet (mobile).
- * Every catalog item can be added, removed, and sent straight to checkout.
+ * Pure helper computing real bundle completion opportunity for items currently in the bag.
  */
+function computeBundleHint(items: CartItem[]) {
+  if (items.length === 0) return null;
+
+  for (const col of PRECISION_COLLECTIONS) {
+    const colTools = getToolsForCollection(col.slug);
+    const matched = items.filter((item) => {
+      const spec = resolveToolSpec(item.slug) ?? resolveToolSpec(item.productId);
+      return spec?.collection === col.slug;
+    });
+
+    if (matched.length > 0 && matched.length < colTools.length) {
+      const fullIndividualCents = colTools.reduce((sum, t) => sum + t.priceCents, 0);
+      const savingCents = fullIndividualCents - col.bundlePriceCents;
+      if (savingCents > 0) {
+        return {
+          collectionSlug: col.slug,
+          bundleName: col.bundleName,
+          bundlePriceCents: col.bundlePriceCents,
+          remainingCount: colTools.length - matched.length,
+          savingCents,
+        };
+      }
+    }
+  }
+  return null;
+}
+
 export function CartSheet() {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const {
     items,
     cartOpen,
     setCartOpen,
     removeFromCart,
     addToCart,
-    isOwnedProduct,
     subtotalCents,
-    collections,
     catalogueProducts,
+    catalogueIsPreview,
+    isOwnedProduct,
   } = useCart();
-  const { toast } = useToast();
 
-  const collectionsById = useMemo(
-    () => new Map(collections.map((c) => [c.id, c])),
-    [collections]
-  );
-
-  const emptySuggestions = useMemo(() => {
-    if (catalogueProducts.length === 0) return [];
-    const featured = catalogueProducts.filter((p) => p.is_featured && !isOwnedProduct(p.id));
-    const pool = featured.length >= 3 ? featured : catalogueProducts.filter((p) => !isOwnedProduct(p.id));
-    return pool.slice(0, 3);
-  }, [catalogueProducts, isOwnedProduct]);
+  const bundleHint = useMemo(() => computeBundleHint(items), [items]);
+  const showPassUpsell = subtotalCents > KINVAI_PASS_SPEC.priceCents;
+  const passDeltaCents = Math.max(0, subtotalCents - KINVAI_PASS_SPEC.priceCents);
 
   const handleRemove = (item: CartItem) => {
     removeFromCart(item.productId);
     toast({
       title: `Removed ${item.name}`,
-      undoLabel: item.product ? 'Undo' : undefined,
-      onUndo: item.product
-        ? () => {
-            addToCart(item.product!, false);
-          }
-        : undefined,
+      description: 'Removed from your bag.',
+      undoLabel: 'Undo',
+      onUndo: () => {
+        if (item.product && !isOwnedProduct(item.product.id)) {
+          addToCart(item.product, item.isPreviewData);
+        }
+      },
     });
   };
 
-  const handleCheckout = () => {
-    if (items.length === 0) return;
-    setCartOpen(false);
-    navigate('/checkout');
-  };
+  const quickSuggestions = useMemo(
+    () => catalogueProducts.filter((p) => !isOwnedProduct(p.id)).slice(0, 3),
+    [catalogueProducts, isOwnedProduct]
+  );
 
   return (
     <Sheet
       open={cartOpen}
       onClose={() => setCartOpen(false)}
-      title={items.length > 0 ? `Your Bag (${items.length})` : 'Your Bag'}
-      description="1 licence per system · Yours for life"
-      widthClass="md:max-w-[440px]"
-      footer={
-        items.length > 0 ? (
-          <div className="flex flex-col gap-3.5">
-            <div className="flex items-center justify-between text-sm text-ink-2">
-              <span>Digital delivery</span>
-              <span className="font-mono text-xs uppercase tracking-[0.06em] text-ink">
-                Instant
-              </span>
-            </div>
-
-            <div className="border-t border-line pt-3.5 flex items-center justify-between">
-              <span className="text-sm font-medium text-ink">Subtotal (USD)</span>
-              <PriceTag cents={subtotalCents} size="lg" />
-            </div>
-
-            <p className="text-xs text-ink-3">
-              Instant download · Lifetime access · Verified via Razorpay &amp; PayPal
-            </p>
-
-            <Button
-              variant="primary"
-              size="lg"
-              fullWidth
-              onClick={handleCheckout}
-            >
-              Check Out
-            </Button>
-
-            <Link
-              to="/shop"
-              viewTransition
-              onClick={() => setCartOpen(false)}
-              className="text-center text-sm font-medium text-brand hover:text-brand-deep py-1 transition-colors"
-            >
-              Continue shopping
-            </Link>
-          </div>
-        ) : undefined
-      }
+      title="Bag"
+      description={items.length > 0 ? '1 licence. Yours for life.' : undefined}
+      widthClass="md:w-[440px]"
     >
-      {items.length === 0 ? (
-        <div className="flex flex-col gap-6 py-4">
-          <div className="flex flex-col items-center text-center px-2 pt-4">
-            <div className="w-14 h-14 rounded-full bg-stone flex items-center justify-center mb-4 text-ink">
-              <ShoppingBag size={22} strokeWidth={1.75} aria-hidden="true" />
+      <div className="flex flex-col h-full">
+        {items.length === 0 ? (
+          <div className="flex-1 px-5 py-10 flex flex-col items-center text-center gap-4">
+            <span className="w-12 h-12 rounded-full bg-sunken text-ink-2 inline-flex items-center justify-center">
+              <ShoppingBag size={20} strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <div className="space-y-1">
+              <p className="text-base font-semibold text-ink">Your bag is empty.</p>
+              <p className="text-sm text-ink-2 max-w-[30ch]">
+                Pay once per tool. Run locally with lifetime access.
+              </p>
             </div>
-            <p className="text-lg font-display font-semibold text-ink tracking-tight">
-              Your bag is empty.
-            </p>
-            <p className="text-sm text-ink-2 mt-1.5 max-w-[30ch]">
-              Every Kinvai system includes lifetime access and instant downloadable files.
-            </p>
-            <div className="mt-5">
-              <Button variant="primary" to="/shop" onClick={() => setCartOpen(false)}>
-                Explore the Store
-              </Button>
-            </div>
-          </div>
 
-          {emptySuggestions.length > 0 && (
-            <div className="pt-5 border-t border-line flex flex-col gap-3">
-              <span className="type-label text-ink-3">Popular starting points</span>
-              <ul className="flex flex-col gap-2.5">
-                {emptySuggestions.map((prod) => {
-                  const col = prod.collection_id ? collectionsById.get(prod.collection_id) ?? null : null;
-                  return (
-                    <li
-                      key={prod.id}
-                      className="flex items-center gap-3 p-2.5 rounded-[16px] bg-page border border-line"
-                    >
+            {quickSuggestions.length > 0 && (
+              <div className="w-full pt-4 space-y-2 text-left">
+                <p className="type-label text-ink-2 px-1">Start here</p>
+                {quickSuggestions.map((prod) => (
+                  <div
+                    key={prod.id}
+                    className="flex items-center gap-3 p-2.5 rounded-[14px] bg-canvas border border-hairline"
+                  >
+                    <AppIcon slug={prod.slug} size={40} />
+                    <div className="min-w-0 flex-1">
                       <Link
                         to={`/products/${prod.slug}`}
                         viewTransition
                         onClick={() => setCartOpen(false)}
-                        className="w-14 shrink-0 block"
+                        className="text-sm font-medium text-ink hover:underline block truncate"
                       >
-                        <ProductCover
-                          product={prod}
-                          collection={col}
-                          ratio="4/3"
-                          size="sm"
-                          className="rounded-[10px]"
-                        />
+                        {prod.name}
                       </Link>
-                      <div className="min-w-0 flex-1">
-                        <Link
-                          to={`/products/${prod.slug}`}
-                          viewTransition
-                          onClick={() => setCartOpen(false)}
-                          className="block text-sm font-display font-semibold text-ink truncate hover:text-brand transition-colors"
-                        >
-                          {prod.name}
-                        </Link>
-                        <div className="mt-0.5 flex items-center gap-2">
-                          <PriceTag cents={prod.price_cents} size="sm" />
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        aria-label={`Add ${prod.name} to bag`}
-                        onClick={(e) => {
-                          const rect = e.currentTarget.getBoundingClientRect();
-                          addToCart(prod, false, {
-                            x: rect.left + rect.width / 2,
-                            y: rect.top + rect.height / 2,
-                          });
+                      <span className="font-mono text-xs tabular-nums text-ink-2">
+                        {formatUsd(prod.price_cents)}
+                      </span>
+                    </div>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => {
+                        const added = addToCart(prod, catalogueIsPreview);
+                        if (added) {
                           toast({
                             title: `Added ${prod.name}`,
-                            description: '1 licence · Lifetime access',
-                            tone: 'success',
+                            description: '1 licence. Yours for life.',
                             undoLabel: 'Undo',
                             onUndo: () => removeFromCart(prod.id),
                           });
-                        }}
-                        className="w-9 h-9 rounded-full bg-brand text-white hover:bg-brand-deep transition-colors inline-flex items-center justify-center shrink-0 cursor-pointer kv-press"
-                      >
-                        <Plus size={16} strokeWidth={2.2} />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          )}
-        </div>
-      ) : (
-        <ul className="flex flex-col divide-y divide-line">
-          {items.map((item) => {
-            const col = item.collectionId ? collectionsById.get(item.collectionId) ?? null : null;
-            return (
-              <li
-                key={item.productId}
-                className="py-4 first:pt-0 flex items-start gap-3.5"
-              >
-                <Link
-                  to={item.slug ? `/products/${item.slug}` : '/shop'}
-                  viewTransition
-                  onClick={() => setCartOpen(false)}
-                  className="w-16 shrink-0 block"
-                >
-                  <ProductCover
-                    product={{
-                      name: item.name,
-                      slug: item.slug,
-                      sku: item.sku || 'KV',
-                      file_formats: item.fileFormats,
-                      cover_path: item.coverPath,
-                    }}
-                    collection={col}
-                    ratio="4/3"
-                    size="sm"
-                    className="rounded-[10px]"
-                  />
-                </Link>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <Link
-                      to={item.slug ? `/products/${item.slug}` : '/shop'}
-                      viewTransition
-                      onClick={() => setCartOpen(false)}
-                      className="font-display font-semibold text-sm text-ink hover:text-brand leading-snug line-clamp-2 transition-colors"
+                        }
+                      }}
                     >
-                      {item.name}
-                    </Link>
-                    <IconButton
-                      label={`Remove ${item.name} from bag`}
-                      icon={<Trash2 size={15} strokeWidth={1.75} />}
-                      variant="ghost"
-                      size="sm"
-                      className="-mt-1.5 -mr-1.5"
-                      onClick={() => handleRemove(item)}
-                    />
+                      Add
+                    </Button>
                   </div>
+                ))}
+              </div>
+            )}
 
-                  {item.tagline && (
-                    <p className="text-xs text-ink-2 line-clamp-1 mt-0.5">{item.tagline}</p>
-                  )}
-
-                  <div className="mt-2.5 flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-medium text-ink-3">
-                      1 licence · Lifetime
-                    </span>
-                    <PriceTag cents={item.priceCents} size="sm" />
+            <div className="w-full pt-2">
+              <Button
+                variant="primary"
+                size="md"
+                fullWidth
+                onClick={() => {
+                  setCartOpen(false);
+                  navigate('/shop');
+                }}
+              >
+                Browse tools
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+              {items.map((item) => {
+                const spec = resolveToolSpec(item.slug) ?? resolveToolSpec(item.productId);
+                return (
+                  <div
+                    key={item.productId}
+                    className="flex items-start gap-3.5 p-3 rounded-[14px] bg-canvas border border-hairline"
+                  >
+                    <AppIcon slug={spec?.slug ?? item.slug} size={56} />
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <Link
+                          to={item.slug ? `/products/${item.slug}` : '/shop'}
+                          viewTransition
+                          onClick={() => setCartOpen(false)}
+                          className="text-[15px] font-semibold text-ink hover:underline truncate"
+                        >
+                          {item.name}
+                        </Link>
+                        <span className="font-mono text-sm font-medium tabular-nums text-ink shrink-0">
+                          {formatUsd(item.priceCents)}
+                        </span>
+                      </div>
+                      <p className="text-xs text-ink-2 line-clamp-1">
+                        {spec?.headline || item.tagline || 'Private digital licence'}
+                      </p>
+                      <div className="flex items-center justify-between pt-1.5">
+                        <span className="font-mono text-[11px] text-ink-2">
+                          1 licence · Lifetime
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemove(item)}
+                          aria-label={`Remove ${item.name}`}
+                          className="inline-flex items-center gap-1 text-xs text-ink-2 hover:text-error min-h-[32px] px-2 -mr-2 rounded-[10px] transition-colors cursor-pointer"
+                        >
+                          <Trash2 size={13} strokeWidth={1.8} aria-hidden="true" />
+                          <span>Remove</span>
+                        </button>
+                      </div>
+                    </div>
                   </div>
+                );
+              })}
+
+              {/* Kinvai Pass upsell when bag subtotal > $39 (real server-matched prices) */}
+              {showPassUpsell && (
+                <div className="rounded-[14px] bg-surface border border-hairline p-4 space-y-2">
+                  <div className="flex items-center gap-2 text-ink">
+                    <Sparkles size={15} strokeWidth={1.9} className="text-accent-deep shrink-0" aria-hidden="true" />
+                    <p className="text-sm font-semibold">
+                      Kinvai Pass is {formatUsd(KINVAI_PASS_SPEC.priceCents)}/yr.
+                    </p>
+                  </div>
+                  <p className="text-xs text-ink-2 leading-relaxed">
+                    Your bag totals {formatUsd(subtotalCents)}. Pass gives you all 12 tools today
+                    and saves {formatUsd(passDeltaCents)} on this order.
+                  </p>
+                  <ChevronLink
+                    to="/pass"
+                    size="sm"
+                    onClick={() => setCartOpen(false)}
+                  >
+                    Compare Kinvai Pass
+                  </ChevronLink>
                 </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+              )}
+
+              {/* Bundle completion hint with real saving */}
+              {!showPassUpsell && bundleHint && (
+                <div className="rounded-[14px] bg-surface border border-hairline p-4 space-y-1.5">
+                  <div className="flex items-center gap-2 text-ink">
+                    <Layers size={15} strokeWidth={1.9} className="text-ink-2 shrink-0" aria-hidden="true" />
+                    <p className="text-sm font-semibold">{bundleHint.bundleName}</p>
+                  </div>
+                  <p className="text-xs text-ink-2 leading-relaxed">
+                    Get all tools in this collection for {formatUsd(bundleHint.bundlePriceCents)}{' '}
+                    and save {formatUsd(bundleHint.savingCents)} vs buying individually.
+                  </p>
+                  <ChevronLink
+                    to={`/collections/${bundleHint.collectionSlug}`}
+                    size="sm"
+                    onClick={() => setCartOpen(false)}
+                  >
+                    View bundle
+                  </ChevronLink>
+                </div>
+              )}
+            </div>
+
+            {/* Footer Summary */}
+            <div className="px-5 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] border-t border-hairline bg-surface space-y-4">
+              <div className="flex items-center justify-between text-xs text-ink-2">
+                <span>1 licence. Yours for life.</span>
+                <span className="font-mono uppercase tracking-[0.06em]">USD</span>
+              </div>
+
+              <div className="border-t border-dashed border-hairline-strong pt-3 flex items-baseline justify-between">
+                <span className="text-sm font-medium text-ink">Subtotal</span>
+                <span className="font-mono text-xl font-semibold tabular-nums text-ink">
+                  {formatUsd(subtotalCents)}
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <Button
+                  variant="primary"
+                  size="lg"
+                  fullWidth
+                  onClick={() => {
+                    setCartOpen(false);
+                    navigate('/checkout');
+                  }}
+                >
+                  Checkout
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  fullWidth
+                  onClick={() => setCartOpen(false)}
+                >
+                  Keep browsing
+                </Button>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
     </Sheet>
   );
 }

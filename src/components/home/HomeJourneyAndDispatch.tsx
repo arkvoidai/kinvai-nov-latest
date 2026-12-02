@@ -118,7 +118,7 @@ export function HomeJourneyAndDispatch() {
           {PRACTITIONER_NOTES.map((note) => (
             <figure
               key={note.author}
-              className="rounded-[16px] bg-surface border border-line shadow-[var(--shadow-card)] p-7 flex flex-col justify-between gap-6"
+              className="rounded-[14px] bg-surface border border-line shadow-[var(--shadow-card)] p-7 flex flex-col justify-between gap-6"
             >
               <blockquote className="font-display text-[22px] leading-[1.35] text-ink font-medium">
                 “{note.quote}”

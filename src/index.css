@@ -1,57 +1,30 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
 @import "./styles/tokens.css";
 
 @theme inline {
-  /* Core Surfaces & Quiet Luxury Aliases */
+  /* Kinvai Precision Core Surfaces */
   --color-canvas: var(--canvas);
-  --color-page: var(--page);
-  --color-page-50: var(--page-50);
-  --color-page-200: var(--page-200);
   --color-surface: var(--surface);
-  --color-surface-elevated: var(--surface-elevated);
-  --color-stone: var(--stone);
-  --color-stone-hover: var(--stone-hover);
-  --color-border: var(--border);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-glass: var(--glass);
+  --color-surface-2: var(--surface-2);
+  --color-sunken: var(--sunken);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-frosted: var(--frosted);
 
   /* Ink */
-  --color-ink-primary: var(--ink-primary);
-  --color-ink-secondary: var(--ink-secondary);
   --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
+  --color-ink-primary: var(--ink);
+  --color-ink-secondary: var(--ink-2);
+  --color-ink-soft: var(--ink-soft);
   --color-ink-on-dark: var(--ink-on-dark);
   --color-ink-on-dark-muted: var(--ink-on-dark-muted);
 
-  /* Brand & Accents */
-  --color-brand: var(--brand);
-  --color-brand-soft: var(--brand-soft);
-  --color-brand-deep: var(--brand-deep);
-  --color-brand-ink: var(--brand-ink);
-  --color-seaglass: var(--seaglass);
-
-  /* Refined Collection Mineral Tints */
-  --color-peach: var(--peach);
-  --color-peach-muted: var(--peach-muted);
-  --color-peach-deep: var(--peach-deep);
-
-  --color-butter: var(--butter);
-  --color-butter-muted: var(--butter-muted);
-  --color-butter-deep: var(--butter-deep);
-
-  --color-lilac: var(--lilac);
-  --color-lilac-muted: var(--lilac-muted);
-  --color-lilac-deep: var(--lilac-deep);
-
-  --color-rose: var(--rose);
-  --color-rose-muted: var(--rose-muted);
-  --color-rose-deep: var(--rose-deep);
-
-  /* Semantic */
+  /* Brand & Semantic */
+  --color-accent: var(--accent);
+  --color-accent-deep: var(--accent-deep);
+  --color-accent-soft: var(--accent-soft);
   --color-success: var(--success);
   --color-success-bg: var(--success-bg);
   --color-warning: var(--warning);
@@ -59,20 +32,62 @@
   --color-error: var(--error);
   --color-error-bg: var(--error-bg);
 
+  /* Product Scoped Dynamic Tokens */
+  --color-p: var(--p);
+  --color-p-soft: var(--p-soft);
+  --color-p-ink: var(--p-ink);
+
+  /* Backward-compatible aliases */
+  --color-page: var(--page);
+  --color-page-50: var(--page-50);
+  --color-page-200: var(--page-200);
+  --color-surface-elevated: var(--surface);
+  --color-stone: var(--sunken);
+  --color-stone-hover: var(--stone-hover);
+  --color-border: var(--hairline);
+  --color-line: var(--hairline);
+  --color-line-strong: var(--hairline-strong);
+  --color-glass: var(--frosted);
+  --color-ash-dark: var(--ash-dark);
+  --color-ash-dark-elevated: var(--ash-dark-elevated);
+  --color-ash-dark-border: var(--ash-dark-border);
+  --color-brand: var(--accent);
+  --color-brand-soft: var(--accent-soft);
+  --color-brand-deep: var(--accent-deep);
+  --color-brand-ink: var(--accent-deep);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-violet-deep: var(--violet-deep);
+  --color-seaglass: var(--seaglass);
+  --color-peach: var(--peach);
+  --color-peach-muted: var(--peach-muted);
+  --color-peach-deep: var(--peach-deep);
+  --color-butter: var(--butter);
+  --color-butter-muted: var(--butter-muted);
+  --color-butter-deep: var(--butter-deep);
+  --color-lilac: var(--lilac);
+  --color-lilac-muted: var(--lilac-muted);
+  --color-lilac-deep: var(--lilac-deep);
+  --color-rose: var(--rose);
+  --color-rose-muted: var(--rose-muted);
+  --color-rose-deep: var(--rose-deep);
+
   /* Typography */
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);
-  --font-serif: var(--font-serif);
+  --font-serif: var(--font-sans);
   --font-mono: var(--font-mono);
 
   /* Radii */
-  --radius-sm: var(--radius-sm);
-  --radius-md: var(--radius-md);
-  --radius-lg: var(--radius-lg);
-  --radius-xl: var(--radius-xl);
-  --radius-pill: var(--radius-pill);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-pill: var(--r-pill);
 
   /* Shadows */
-  --shadow-float: var(--shadow-float);
-  --shadow-card: var(--shadow-card);
+  --shadow-1: var(--shadow-1);
+  --shadow-pop: var(--shadow-pop);
+  --shadow-card: var(--shadow-1);
+  --shadow-float: var(--shadow-pop);
 }

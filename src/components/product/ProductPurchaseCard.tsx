@@ -107,7 +107,7 @@ export function ProductPurchaseCard({
   const includedPreview = product.includes.slice(0, 4);
 
   return (
-    <div className="rounded-[18px] bg-surface border border-line shadow-[var(--shadow-card)] p-6 sm:p-7 lg:p-8 flex flex-col gap-5">
+    <div className="rounded-[20px] bg-surface border border-line shadow-[var(--shadow-card)] p-6 sm:p-7 lg:p-8 flex flex-col gap-5">
       {/* Unboxed Quiet Luxury metadata header */}
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[11px] uppercase tracking-[0.11em] text-brand font-medium">
@@ -192,7 +192,7 @@ export function ProductPurchaseCard({
       <div ref={purchaseAnchorRef} className="flex flex-col gap-3 pt-1" data-purchase-state={purchaseState}>
         {purchaseState === 'owned' ? (
           <div className="flex flex-col gap-3">
-            <div className="rounded-[16px] bg-success-bg border border-success/20 px-4 py-3 flex items-center gap-3">
+            <div className="rounded-[14px] bg-success-bg border border-success/20 px-4 py-3 flex items-center gap-3">
               <FolderCheck size={18} strokeWidth={1.85} className="text-success shrink-0" aria-hidden="true" />
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-ink">In your library</p>

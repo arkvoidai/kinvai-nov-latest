@@ -171,7 +171,7 @@ export function CollectionsPage() {
                   <Link
                     to={`/collections/${col.slug}`}
                     viewTransition
-                    className={`group group/stack block rounded-[28px] lg:rounded-[36px] ${bgClass} border border-ink/[0.08] hover:border-ink/25 p-6 sm:p-8 lg:p-12 transition-colors duration-200 kv-press`}
+                    className={`group group/stack block rounded-[28px] lg:rounded-[28px] ${bgClass} border border-ink/[0.08] hover:border-ink/25 p-6 sm:p-8 lg:p-12 transition-colors duration-200 kv-press`}
                   >
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                       <div className="lg:col-span-7 flex flex-col justify-between gap-5">
@@ -250,7 +250,7 @@ export function CollectionsPage() {
                   <div
                     className={`${mediaCols} ${
                       reverseDesktop ? 'lg:order-2' : 'lg:order-1'
-                    } rounded-[28px] lg:rounded-[36px] ${bgClass} border border-ink/[0.08] group-hover:border-ink/25 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6 min-h-[320px] lg:min-h-[400px] transition-colors duration-200`}
+                    } rounded-[28px] lg:rounded-[28px] ${bgClass} border border-ink/[0.08] group-hover:border-ink/25 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6 min-h-[320px] lg:min-h-[400px] transition-colors duration-200`}
                   >
                     <div className="flex items-center justify-between gap-3">
                       <TagPill className="bg-surface/95">
@@ -289,7 +289,7 @@ export function CollectionsPage() {
                   <div
                     className={`${storyCols} ${
                       reverseDesktop ? 'lg:order-1' : 'lg:order-2'
-                    } rounded-[28px] lg:rounded-[36px] bg-surface border border-line group-hover:border-ink/25 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6 transition-colors duration-200`}
+                    } rounded-[28px] lg:rounded-[28px] bg-surface border border-line group-hover:border-ink/25 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6 transition-colors duration-200`}
                   >
                     <div className="flex items-start justify-between gap-4">
                       <span className="font-mono text-4xl sm:text-5xl font-semibold text-ink/15 leading-none tabular-nums">
@@ -602,7 +602,7 @@ export function CollectionDetailPage() {
       {/* ==================== COLLECTION-TINTED EDITORIAL HEADER TILE ==================== */}
       <section
         aria-labelledby="collection-detail-heading"
-        className={`rounded-[28px] lg:rounded-[36px] ${headerBg} border border-ink/[0.08] p-6 sm:p-8 lg:p-12 flex flex-col gap-8`}
+        className={`rounded-[28px] lg:rounded-[28px] ${headerBg} border border-ink/[0.08] p-6 sm:p-8 lg:p-12 flex flex-col gap-8`}
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
           <div className="lg:col-span-7 flex flex-col gap-3">

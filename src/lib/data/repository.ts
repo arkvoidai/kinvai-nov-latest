@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { getPublicConfig } from '../config';
 import { getSupabaseBrowserClient } from '../supabase/client';
+import { PRECISION_COLLECTIONS, PRECISION_TOOLS } from '../catalog/toolsSpec';
 import { SEED_COLLECTIONS, SEED_PRODUCTS } from './seed';
 import {
   CollectionSchema,
@@ -65,8 +66,10 @@ export function querySeedProducts(params: ProductQueryParams = {}): PaginatedPro
   let list = SEED_PRODUCTS.filter((p) => p.status === 'published');
 
   if (params.collection) {
+    const precisionCol = PRECISION_COLLECTIONS.find((c) => c.slug === params.collection);
+    const lookupSlug = precisionCol ? precisionCol.legacyCollectionSlug : params.collection;
     const col = SEED_COLLECTIONS.find(
-      (c) => c.slug === params.collection || c.id === params.collection
+      (c) => c.slug === lookupSlug || c.id === params.collection
     );
     if (col) {
       list = list.filter((p) => p.collection_id === col.id);
@@ -217,8 +220,28 @@ export async function getCollection(slug: string): Promise<DataEnvelope<Collecti
   }
 
   if (allowSeedFallback()) {
-    const found = SEED_COLLECTIONS.find((c) => c.slug === slug) ?? null;
-    return { data: found, source: 'seed', isPreviewData: true };
+    const exact = SEED_COLLECTIONS.find((c) => c.slug === slug);
+    if (exact) {
+      return { data: exact, source: 'seed', isPreviewData: true };
+    }
+    const precision = PRECISION_COLLECTIONS.find((c) => c.slug === slug);
+    if (precision) {
+      const legacy = SEED_COLLECTIONS.find((c) => c.slug === precision.legacyCollectionSlug);
+      if (legacy) {
+        return {
+          data: {
+            ...legacy,
+            slug: precision.slug,
+            name: precision.name,
+            tagline: precision.headline,
+            story: precision.description,
+          },
+          source: 'seed',
+          isPreviewData: true,
+        };
+      }
+    }
+    return { data: null, source: 'seed', isPreviewData: true };
   }
   return { data: null, source: 'empty', isPreviewData: false, error: queryError };
 }
@@ -572,7 +595,10 @@ export async function getProductBySlug(
   }
 
   if (allowSeedFallback()) {
-    const product = SEED_PRODUCTS.find((p) => p.slug === slug);
+    const precisionTool = PRECISION_TOOLS.find((t) => t.slug === slug);
+    const product =
+      SEED_PRODUCTS.find((p) => p.slug === slug) ??
+      (precisionTool ? SEED_PRODUCTS.find((p) => p.slug === precisionTool.fallbackSlug) : undefined);
     if (!product) {
       return { data: null, source: 'seed', isPreviewData: true };
     }

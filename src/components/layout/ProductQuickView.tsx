@@ -99,7 +99,7 @@ export function ProductQuickView({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.99 }}
             transition={{ duration: reduced ? 0.01 : 0.24, ease: KINVAI_EASE }}
-            className="relative z-10 w-full max-w-[820px] max-h-[90dvh] overflow-y-auto rounded-[18px] bg-surface border border-line shadow-[var(--shadow-float)]"
+            className="relative z-10 w-full max-w-[820px] max-h-[90dvh] overflow-y-auto rounded-[20px] bg-surface border border-line shadow-[var(--shadow-float)]"
           >
             <button
               type="button"
@@ -113,7 +113,7 @@ export function ProductQuickView({
             <div className="grid grid-cols-1 md:grid-cols-12">
               {/* Left Cover Stage */}
               <div className="md:col-span-6 bg-page p-5 sm:p-6 flex flex-col justify-between gap-4 border-b md:border-b-0 md:border-r border-line">
-                <div className="overflow-hidden rounded-[12px] border border-line bg-stone">
+                <div className="overflow-hidden rounded-[10px] border border-line bg-stone">
                   <ProductCover
                     product={product}
                     collection={collection}

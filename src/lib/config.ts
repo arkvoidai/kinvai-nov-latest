@@ -10,6 +10,7 @@ export interface KinvaiPublicConfig {
   siteUrl: string;
   appUrl: string;
   supabaseUrl: string;
+  supabaseAnonKey: string;
   supabasePublishableKey: string;
   flags: KinvaiPublicFlags;
 }
@@ -24,6 +25,7 @@ const DEFAULT_CONFIG: KinvaiPublicConfig = {
   siteUrl: 'https://kinvai.arkvoid.com',
   appUrl: '',
   supabaseUrl: '',
+  supabaseAnonKey: '',
   supabasePublishableKey: '',
   flags: {
     razorpay: false,
@@ -38,16 +40,18 @@ export function getPublicConfig(): KinvaiPublicConfig {
   if (typeof window !== 'undefined' && window.__KINVAI__) {
     const raw = window.__KINVAI__;
     const runtimeOrigin = window.location.origin;
+    const resolvedAnonKey = raw.supabaseAnonKey || raw.supabasePublishableKey || '';
     return {
       siteUrl: raw.siteUrl || DEFAULT_CONFIG.siteUrl,
       appUrl: raw.appUrl || runtimeOrigin || DEFAULT_CONFIG.siteUrl,
       supabaseUrl: raw.supabaseUrl || '',
-      supabasePublishableKey: raw.supabasePublishableKey || '',
+      supabaseAnonKey: resolvedAnonKey,
+      supabasePublishableKey: resolvedAnonKey,
       flags: {
         razorpay: Boolean(raw.flags?.razorpay),
         paypal: Boolean(raw.flags?.paypal),
         googleOAuth: Boolean(raw.flags?.googleOAuth),
-        supabaseAuth: Boolean(raw.flags?.supabaseAuth ?? (raw.supabaseUrl && raw.supabasePublishableKey)),
+        supabaseAuth: Boolean(raw.flags?.supabaseAuth ?? (raw.supabaseUrl && resolvedAnonKey)),
         allowSeedFallback:
           raw.flags?.allowSeedFallback !== undefined
             ? Boolean(raw.flags.allowSeedFallback)
@@ -60,7 +64,7 @@ export function getPublicConfig(): KinvaiPublicConfig {
 
 export function isSupabaseConfigured(): boolean {
   const cfg = getPublicConfig();
-  return Boolean(cfg.supabaseUrl && cfg.supabasePublishableKey);
+  return Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey);
 }
 
 export function isGoogleOAuthConfigured(): boolean {

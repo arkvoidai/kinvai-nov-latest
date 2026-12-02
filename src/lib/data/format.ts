@@ -1,36 +1,39 @@
 import type { CollectionAccent, Product } from './types';
 
-const usdFormatter = new Intl.NumberFormat('en-US', {
+const wholeUsdFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
   minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+
+const fractionalUsdFormatter = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
 
 /**
- * Formats integer USD cents with Intl.NumberFormat en-US USD.
- * Whole dollar amounts render cleanly as "$49"; fractional cents as "$49.50".
+ * Formats integer USD cents cleanly:
+ * Whole dollars render without trailing zeros ("$12", "$39"); fractional cents render as "$12.50".
  */
-export function formatPrice(cents: number): string {
+export function formatUsd(cents: number): string {
   const safeCents = Number.isFinite(cents) ? Math.max(0, Math.round(cents)) : 0;
   const dollars = safeCents / 100;
   if (safeCents % 100 === 0) {
-    return usdFormatter.format(dollars);
+    return wholeUsdFormatter.format(dollars);
   }
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(dollars);
+  return fractionalUsdFormatter.format(dollars);
 }
+
+/**
+ * Backward-compatible alias for formatUsd.
+ */
+export const formatPrice = formatUsd;
 
 export type TileTintVariant = 'tint-peach' | 'tint-butter' | 'tint-lilac' | 'tint-rose' | 'stone';
 
-/**
- * Maps collections.accent directly to flat Porcelain & Pop tint tokens:
- * apricot=peach, butter=butter, lilac=lilac, rose=rose, cocoa=stone.
- */
 export function accentToTileVariant(accent: CollectionAccent | null | undefined): TileTintVariant {
   switch (accent) {
     case 'apricot':
@@ -59,13 +62,12 @@ export function accentToBgClass(accent: CollectionAccent | null | undefined): st
       return 'bg-rose';
     case 'cocoa':
     default:
-      return 'bg-stone';
+      return 'bg-sunken';
   }
 }
 
-/**
- * product.description may be null: always fall back to short_description.
- */
-export function getProductDescription(product: Pick<Product, 'description' | 'short_description'>): string {
+export function getProductDescription(
+  product: Pick<Product, 'description' | 'short_description'>
+): string {
   return product.description?.trim() || product.short_description?.trim() || '';
 }

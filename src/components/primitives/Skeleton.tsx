@@ -7,7 +7,7 @@ const ROUNDED_MAP = {
   sm: 'rounded-[14px]',
   md: 'rounded-[20px]',
   lg: 'rounded-[28px]',
-  xl: 'rounded-[36px]',
+  xl: 'rounded-[28px]',
   pill: 'rounded-full',
 };
 

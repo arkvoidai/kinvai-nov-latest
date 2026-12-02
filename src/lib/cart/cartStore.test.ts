@@ -69,7 +69,8 @@ test('highlightMatchSegments splits matched query tokens cleanly', () => {
 test('filterSearchPages matches static Kinvai pages', () => {
   const matches = filterSearchPages('licence');
   assert.ok(matches.some((m) => m.to === '/licence'));
-  assert.deepEqual(filterSearchPages(''), []);
+  assert.equal(filterSearchPages('').length, 4);
+  assert.deepEqual(filterSearchPages('zzzzzz'), []);
 });
 
 test('validateNextPath enforces same-origin relative paths only', () => {

@@ -245,7 +245,7 @@ export function ProductLightbox({
                   onClick={() => onIndexChange(idx)}
                   aria-label={`View image ${idx + 1}: ${img.alt}`}
                   aria-current={active ? 'true' : undefined}
-                  className={`w-14 h-16 rounded-[12px] overflow-hidden border-2 transition-all cursor-pointer shrink-0 ${
+                  className={`w-14 h-16 rounded-[10px] overflow-hidden border-2 transition-all cursor-pointer shrink-0 ${
                     active ? 'border-brand opacity-100 scale-105' : 'border-white/20 opacity-60 hover:opacity-90'
                   }`}
                 >

@@ -239,7 +239,7 @@ export function ShopPage() {
     <div className="kv-container py-5 sm:py-8 lg:py-10 flex flex-col gap-7 sm:gap-9">
       {/* ==================== QUIET LUXURY CATALOGUE ENTRANCE ==================== */}
       <section aria-labelledby="shop-heading" className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <div className="lg:col-span-7 rounded-[18px] bg-surface border border-line shadow-[var(--shadow-card)] p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
+        <div className="lg:col-span-7 rounded-[20px] bg-surface border border-line shadow-[var(--shadow-card)] p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
           <div className="flex flex-col gap-4">
             <Breadcrumb items={[{ label: 'Home', to: '/' }, { label: t('nav.store') }]} />
 
@@ -281,7 +281,7 @@ export function ShopPage() {
         </div>
 
         {/* Right 5 cols: Editorial Spotlight Edition */}
-        <div className="lg:col-span-5 rounded-[18px] bg-stone border border-line p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-5 rounded-[20px] bg-stone border border-line p-5 sm:p-6 flex flex-col justify-between gap-4">
           {spotlightProduct ? (
             <>
               <div className="flex items-center justify-between gap-2">
@@ -408,7 +408,7 @@ export function ShopPage() {
           <EmptyCatalogueBanner />
         ) : (
           <div className="flex flex-col gap-8">
-            <div className="rounded-[18px] bg-surface border border-line p-8 sm:p-12 text-center flex flex-col items-center gap-4">
+            <div className="rounded-[20px] bg-surface border border-line p-8 sm:p-12 text-center flex flex-col items-center gap-4">
               <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-brand font-medium">
                 No matches
               </span>

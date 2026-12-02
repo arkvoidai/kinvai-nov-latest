@@ -1,19 +1,29 @@
 import compression from 'compression';
-import express, { type Express, type Request, type Response, type NextFunction } from 'express';
+import express, { type Express } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getPublicServerConfig, serializePublicConfigScript } from './lib/config.ts';
 import { createRateLimitMiddleware } from './lib/rateLimit.ts';
+import {
+  centralErrorHandler,
+  closedCorsMiddleware,
+  requestIdMiddleware,
+  securityHeadersMiddleware,
+} from './lib/security.ts';
 import { adminImageRouter } from './routes/adminImage.ts';
 import { authRouter } from './routes/auth.ts';
 import { downloadsRouter } from './routes/downloads.ts';
 import { formsRouter } from './routes/forms.ts';
 import { healthRouter } from './routes/health.ts';
-import { mediaRouter } from './routes/media.ts';
 import { paymentsRouter } from './routes/payments.ts';
 import { seoRouter } from './routes/seo.ts';
 import { webhooksRouter } from './routes/webhooks.ts';
 import { getSupabaseAdmin } from './services/supabaseAdmin.ts';
+
+export interface CreateAppOptions {
+  disableVite?: boolean;
+  apiRateLimitMax?: number;
+}
 
 const NOINDEX_PREFIXES = [
   '/design',
@@ -25,18 +35,6 @@ const NOINDEX_PREFIXES = [
   '/auth',
 ];
 
-function isPreviewEnvironment(req: Request): boolean {
-  const host = (req.headers.host || '').toLowerCase();
-  const appUrl = (process.env.APP_URL || '').toLowerCase();
-  return (
-    process.env.NODE_ENV !== 'production' ||
-    host.includes('localhost') ||
-    host.includes('127.0.0.1') ||
-    host.includes('.run.app') ||
-    appUrl.includes('.run.app')
-  );
-}
-
 function escapeHtmlAttr(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -45,7 +43,10 @@ function escapeHtmlAttr(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
-function buildPublicCover1600Url(supabaseUrl: string, coverPath: string | null | undefined): string | null {
+function buildPublicCover1600Url(
+  supabaseUrl: string,
+  coverPath: string | null | undefined
+): string | null {
   if (!supabaseUrl || !coverPath) return null;
   const trimmed = coverPath.trim();
   if (!trimmed) return null;
@@ -147,33 +148,25 @@ async function injectHtml(template: string, pathname: string): Promise<string> {
   return html;
 }
 
-export async function createApp(): Promise<Express> {
+export async function createApp(options: CreateAppOptions = {}): Promise<Express> {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
 
-  // Security headers
-  app.use((req: Request, res: Response, next: NextFunction) => {
-    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-
-    // Enforce frame-ancestors 'self' in production, relaxed in AI Studio preview iframe
-    if (!isPreviewEnvironment(req)) {
-      res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
-    }
-    next();
-  });
-
+  app.use(requestIdMiddleware);
+  app.use(securityHeadersMiddleware);
   app.use(compression());
+
+  // Closed CORS on all API endpoints
+  app.use('/api', closedCorsMiddleware);
 
   // Raw-body parsing MUST be mounted before express.json() for webhook signature verification
   app.use('/api/webhooks', webhooksRouter);
 
-  // Basic rate limiting on API routes
+  // Global rate limiting on API routes
   const apiLimiter = createRateLimitMiddleware({
     windowMs: 60_000,
-    maxRequests: 120,
+    maxRequests: options.apiRateLimitMax ?? 120,
     keyPrefix: 'api',
   });
   app.use('/api', apiLimiter);
@@ -181,10 +174,10 @@ export async function createApp(): Promise<Express> {
   // Admin image generation route mounts its own 10mb JSON parser & stealth admin check
   app.use('/api/admin/image', adminImageRouter);
 
-  // Standard JSON parsing for all other non-webhook API routes
-  app.use(express.json({ limit: '1mb' }));
+  // Default compact JSON parser for remaining routes (each POST router enforces its own tighter limit)
+  app.use(express.json({ limit: '256kb' }));
 
-  // Health & SEO routes
+  // Health, status & SEO routes
   app.use(healthRouter);
   app.use(seoRouter);
 
@@ -193,70 +186,69 @@ export async function createApp(): Promise<Express> {
   app.use('/api/payments', paymentsRouter);
   app.use('/api/download', downloadsRouter);
   app.use('/api/downloads', downloadsRouter);
-  app.use('/api/media', mediaRouter);
   app.use('/api/forms', formsRouter);
   app.use('/api', formsRouter);
 
   // Unknown API routes return clean JSON 404
   app.use('/api', (_req, res) => {
-    res.status(404).json({ error: 'API endpoint not found.' });
+    res.status(404).json({
+      error: 'API endpoint not found.',
+      requestId: res.locals.requestId,
+    });
   });
 
-  const rootDir = process.cwd();
-  const distDir = path.resolve(rootDir, 'dist');
-  const isProd = process.env.NODE_ENV === 'production' && fs.existsSync(path.join(distDir, 'index.html'));
+  if (!options.disableVite) {
+    const rootDir = process.cwd();
+    const distDir = path.resolve(rootDir, 'dist');
+    const isProd =
+      process.env.NODE_ENV === 'production' && fs.existsSync(path.join(distDir, 'index.html'));
 
-  if (!isProd) {
-    // Dev mode: mount Vite middleware inside Express (never inside vite.config.ts)
-    const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'custom',
-    });
+    if (!isProd) {
+      const { createServer: createViteServer } = await import('vite');
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: 'custom',
+      });
 
-    app.use(vite.middlewares);
+      app.use(vite.middlewares);
 
-    app.get('*', async (req, res, next) => {
-      try {
-        const url = req.originalUrl;
-        const indexPath = path.resolve(rootDir, 'index.html');
-        let template = fs.readFileSync(indexPath, 'utf-8');
-        template = await vite.transformIndexHtml(url, template);
-        const html = await injectHtml(template, req.path);
-        res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(html);
-      } catch (err) {
-        if (err instanceof Error) {
-          vite.ssrFixStacktrace(err);
+      app.get('*', async (req, res, next) => {
+        try {
+          const url = req.originalUrl;
+          const indexPath = path.resolve(rootDir, 'index.html');
+          let template = fs.readFileSync(indexPath, 'utf-8');
+          template = await vite.transformIndexHtml(url, template);
+          const html = await injectHtml(template, req.path);
+          res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(html);
+        } catch (err) {
+          if (err instanceof Error) {
+            vite.ssrFixStacktrace(err);
+          }
+          next(err);
         }
-        next(err);
-      }
-    });
-  } else {
-    // Production mode: serve static assets from /dist and inject runtime config into index.html
-    app.use(
-      express.static(distDir, {
-        index: false,
-        maxAge: '7d',
-      })
-    );
+      });
+    } else {
+      app.use(
+        express.static(distDir, {
+          index: false,
+          maxAge: '7d',
+        })
+      );
 
-    const distIndexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
-    app.get('*', async (req, res, next) => {
-      try {
-        const html = await injectHtml(distIndexHtml, req.path);
-        res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(html);
-      } catch (err) {
-        next(err);
-      }
-    });
+      const distIndexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
+      app.get('*', async (req, res, next) => {
+        try {
+          const html = await injectHtml(distIndexHtml, req.path);
+          res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(html);
+        } catch (err) {
+          next(err);
+        }
+      });
+    }
   }
 
-  // Fallback error handler
-  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-    console.error('[kinvai-server] unhandled error:', err);
-    if (res.headersSent) return;
-    res.status(500).json({ error: 'Internal server error.' });
-  });
+  // Central error handler without stack traces
+  app.use(centralErrorHandler);
 
   return app;
 }

@@ -310,14 +310,14 @@ export function ProductDetailPage() {
         <Skeleton className="h-9 w-64 rounded-full hidden lg:block" />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-7 flex flex-col gap-4">
-            <Skeleton className="w-full aspect-[4/5] lg:aspect-auto lg:h-[580px] rounded-[28px] lg:rounded-[36px]" />
+            <Skeleton className="w-full aspect-[4/5] lg:aspect-auto lg:h-[580px] rounded-[28px] lg:rounded-[28px]" />
             <div className="hidden lg:grid grid-cols-3 gap-3.5">
               <Skeleton className="h-36 rounded-[24px]" />
               <Skeleton className="h-36 rounded-[24px]" />
               <Skeleton className="h-36 rounded-[24px]" />
             </div>
           </div>
-          <Skeleton className="lg:col-span-5 h-[560px] rounded-[28px] lg:rounded-[36px]" />
+          <Skeleton className="lg:col-span-5 h-[560px] rounded-[28px] lg:rounded-[28px]" />
         </div>
       </div>
     );

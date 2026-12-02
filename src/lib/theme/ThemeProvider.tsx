@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 
 export type ThemeMode = 'light';
 
@@ -23,7 +31,7 @@ function enforceLightThemeDom() {
   root.style.colorScheme = 'light';
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta) {
-    meta.content = '#F6F5F1';
+    meta.content = '#F5F5F3';
   }
   try {
     window.localStorage.setItem(STORAGE_KEY, 'light');

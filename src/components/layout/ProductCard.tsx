@@ -242,11 +242,11 @@ export function ProductCard({
   if (variant === 'feature') {
     return (
       <article
-        className={`group/card relative rounded-[18px] bg-surface border border-line p-5 sm:p-7 lg:p-8 kv-bento-tile ${className}`}
+        className={`group/card relative rounded-[20px] bg-surface border border-line p-5 sm:p-7 lg:p-8 kv-bento-tile ${className}`}
         data-variant="feature"
       >
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-10 items-center">
-          <div className="md:col-span-6 relative overflow-hidden rounded-[12px] bg-stone">
+          <div className="md:col-span-6 relative overflow-hidden rounded-[10px] bg-stone">
             <div
               className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover/card:scale-[1.03]"
               style={coverTransitionStyle}
@@ -257,7 +257,7 @@ export function ProductCard({
                 ratio="4/3"
                 size="lg"
                 priority={priority}
-                className="rounded-[12px]"
+                className="rounded-[10px]"
               />
             </div>
 
@@ -306,7 +306,7 @@ export function ProductCard({
             </div>
 
             {featureIncludes.length > 0 && (
-              <div className="rounded-[16px] bg-page border border-line p-4">
+              <div className="rounded-[14px] bg-page border border-line p-4">
                 <span className="block type-label text-ink-3 mb-2">Included in archive</span>
                 <ul className="flex flex-col gap-1.5">
                   {featureIncludes.map((item, idx) => (
@@ -335,11 +335,11 @@ export function ProductCard({
   if (variant === 'wide') {
     return (
       <article
-        className={`group/card relative flex flex-col justify-between h-full rounded-[22px] bg-surface border border-line p-4 sm:p-5 kv-bento-tile ${className}`}
+        className={`group/card relative flex flex-col justify-between h-full rounded-[20px] bg-surface border border-line p-4 sm:p-5 kv-bento-tile ${className}`}
         data-variant="wide"
       >
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center h-full">
-          <div className="sm:col-span-6 relative overflow-hidden rounded-[16px] bg-stone">
+          <div className="sm:col-span-6 relative overflow-hidden rounded-[14px] bg-stone">
             <div
               className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover/card:scale-[1.03]"
               style={coverTransitionStyle}
@@ -350,7 +350,7 @@ export function ProductCard({
                 ratio="4/3"
                 size="md"
                 priority={priority}
-                className="rounded-[16px]"
+                className="rounded-[14px]"
               />
             </div>
 
@@ -408,7 +408,7 @@ export function ProductCard({
   /* -------------------- STANDARD EDITORIAL GALLERY CARD -------------------- */
   return (
     <article
-      className={`group/card relative flex flex-col h-full justify-between rounded-[16px] bg-surface border border-line hover:border-line-strong overflow-hidden kv-bento-tile ${className}`}
+      className={`group/card relative flex flex-col h-full justify-between rounded-[14px] bg-surface border border-line hover:border-line-strong overflow-hidden kv-bento-tile ${className}`}
       data-variant="standard"
     >
       {/* Visual Stage */}
@@ -507,7 +507,7 @@ export function ProductCardSkeleton({
 }) {
   if (variant === 'compact') {
     return (
-      <div className={`flex items-center gap-3.5 rounded-[18px] bg-surface border border-line p-3 ${className}`}>
+      <div className={`flex items-center gap-3.5 rounded-[20px] bg-surface border border-line p-3 ${className}`}>
         <Skeleton className="w-[76px] sm:w-[88px] aspect-[4/3] shrink-0" rounded="md" />
         <div className="flex-1 flex flex-col gap-2">
           <Skeleton className="h-3 w-20" rounded="sm" />
@@ -540,7 +540,7 @@ export function ProductCardSkeleton({
   }
 
   return (
-    <div className={`flex flex-col rounded-[22px] bg-surface border border-line overflow-hidden ${className}`}>
+    <div className={`flex flex-col rounded-[20px] bg-surface border border-line overflow-hidden ${className}`}>
       <div className="p-2.5 pb-0">
         <Skeleton className="w-full aspect-[4/3]" rounded="md" />
       </div>

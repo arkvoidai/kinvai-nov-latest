@@ -1,9 +1,11 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { z } from 'zod';
 import { createRateLimitMiddleware } from '../lib/rateLimit.ts';
 import { getSupabaseAdmin } from '../services/supabaseAdmin.ts';
 
 export const formsRouter = Router();
+
+formsRouter.use(express.json({ limit: '32kb' }));
 
 const NewsletterBodySchema = z.object({
   email: z
@@ -12,7 +14,6 @@ const NewsletterBodySchema = z.object({
     .toLowerCase()
     .email('Enter a valid email address.')
     .max(254, 'Email address is too long.'),
-  // Hidden honeypot field: real humans leave this empty
   website: z.string().max(120).optional().default(''),
 });
 
@@ -22,9 +23,12 @@ const newsletterLimiter = createRateLimitMiddleware({
   keyPrefix: 'newsletter',
 });
 
-/**
- * Pure validation helper exported for unit testing.
- */
+const contactLimiter = createRateLimitMiddleware({
+  windowMs: 60_000,
+  maxRequests: 5,
+  keyPrefix: 'contact',
+});
+
 export function validateNewsletterPayload(input: unknown) {
   return NewsletterBodySchema.safeParse(input);
 }
@@ -38,12 +42,11 @@ formsRouter.post('/newsletter', newsletterLimiter, async (req, res) => {
     return;
   }
 
-  // Honeypot triggered — silently accept without touching database
   if (parsed.data.website.trim().length > 0) {
     res.status(200).json({
       ok: true,
       duplicate: false,
-      message: "You're on the list. Expect quiet notes when new systems ship.",
+      message: "You're on the list. Quiet notes when new tools ship.",
     });
     return;
   }
@@ -62,12 +65,11 @@ formsRouter.post('/newsletter', newsletterLimiter, async (req, res) => {
       .insert({ email: parsed.data.email });
 
     if (error) {
-      // Postgres unique_violation (23505) — already subscribed
       if (error.code === '23505' || /duplicate key/i.test(error.message || '')) {
         res.status(200).json({
           ok: true,
           duplicate: true,
-          message: "You're already subscribed — no need to sign up twice.",
+          message: "You're already subscribed.",
         });
         return;
       }
@@ -81,7 +83,7 @@ formsRouter.post('/newsletter', newsletterLimiter, async (req, res) => {
     res.status(201).json({
       ok: true,
       duplicate: false,
-      message: "You're on the list. Expect quiet notes when new systems ship.",
+      message: "You're on the list. Quiet notes when new tools ship.",
     });
   } catch {
     res.status(500).json({
@@ -90,7 +92,7 @@ formsRouter.post('/newsletter', newsletterLimiter, async (req, res) => {
   }
 });
 
-formsRouter.post('/contact', (_req, res) => {
+formsRouter.post('/contact', contactLimiter, (_req, res) => {
   res.status(501).json({
     error: 'Contact submission endpoint is scheduled for the support wiring phase.',
   });

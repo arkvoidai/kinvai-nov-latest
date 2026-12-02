@@ -1,4 +1,4 @@
-import { formatPrice } from '../../lib/data/format';
+import { formatUsd } from '../../lib/data/format';
 
 export interface PriceTagProps {
   cents: number;
@@ -15,7 +15,7 @@ const SIZE_MAP = {
 };
 
 /**
- * USD integer-cents price display rendered strictly in tabular Geist Mono.
+ * USD integer-cents price rendered strictly in tabular Geist Mono ("$12", no ".00").
  */
 export function PriceTag({
   cents,
@@ -24,13 +24,13 @@ export function PriceTag({
   inverted = false,
   className = '',
 }: PriceTagProps) {
-  const formatted = formatPrice(cents);
+  const formatted = formatUsd(cents);
 
   if (pill) {
     return (
       <span
         className={`inline-flex items-center rounded-full px-3.5 py-1.5 font-mono font-medium tabular-nums whitespace-nowrap shrink-0 ${
-          inverted ? 'bg-surface text-ink' : 'bg-ink text-white'
+          inverted ? 'bg-surface text-ink' : 'bg-ink text-canvas'
         } ${SIZE_MAP[size]} ${className}`}
       >
         {formatted}
@@ -41,7 +41,7 @@ export function PriceTag({
   return (
     <span
       className={`font-mono font-medium tabular-nums whitespace-nowrap ${
-        inverted ? 'text-ink-on-dark' : 'text-ink'
+        inverted ? 'text-canvas' : 'text-ink'
       } ${SIZE_MAP[size]} ${className}`}
     >
       {formatted}

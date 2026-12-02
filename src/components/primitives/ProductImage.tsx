@@ -69,7 +69,7 @@ export function ProductImage({
   if (!media) {
     return (
       <div
-        className={`relative w-full ${ratioSpec.aspectClass} ${bgClass} rounded-[22px] overflow-hidden ${className}`}
+        className={`relative w-full ${ratioSpec.aspectClass} ${bgClass} rounded-[20px] overflow-hidden ${className}`}
         aria-hidden="true"
       />
     );
@@ -77,7 +77,7 @@ export function ProductImage({
 
   return (
     <div
-      className={`relative w-full ${ratioSpec.aspectClass} ${bgClass} rounded-[22px] overflow-hidden ${className}`}
+      className={`relative w-full ${ratioSpec.aspectClass} ${bgClass} rounded-[20px] overflow-hidden ${className}`}
     >
       <img
         ref={imgRef}

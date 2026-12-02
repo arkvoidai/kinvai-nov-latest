@@ -52,7 +52,7 @@ function AccountMoreSection() {
               key={`${item.label}-${item.to}`}
               to={item.to}
               viewTransition
-              className="group flex items-center justify-between gap-3 min-h-[54px] px-4 py-3 rounded-[16px] bg-page hover:bg-stone transition-colors kv-press"
+              className="group flex items-center justify-between gap-3 min-h-[54px] px-4 py-3 rounded-[14px] bg-page hover:bg-stone transition-colors kv-press"
             >
               <div className="min-w-0">
                 <span className="block text-sm font-medium text-ink">{item.label}</span>

@@ -75,7 +75,7 @@ export function ProductReviewsSection({
   return (
     <section
       aria-labelledby="product-reviews-heading"
-      className="rounded-[28px] lg:rounded-[36px] bg-surface border border-line p-6 sm:p-8 lg:p-10 flex flex-col gap-6"
+      className="rounded-[28px] lg:rounded-[28px] bg-surface border border-line p-6 sm:p-8 lg:p-10 flex flex-col gap-6"
     >
       {/* Header row */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-line">
@@ -99,7 +99,7 @@ export function ProductReviewsSection({
 
       {/* Pending / submitted user review confirmation */}
       {userReview && (
-        <div className="rounded-[22px] bg-page border border-line p-5 flex flex-col gap-2.5">
+        <div className="rounded-[20px] bg-page border border-line p-5 flex flex-col gap-2.5">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2">
               {userReview.status === 'approved' ? (
@@ -135,7 +135,7 @@ export function ProductReviewsSection({
             return (
               <article
                 key={review.id ?? `${review.user_id}-${idx}`}
-                className="rounded-[22px] bg-page border border-line p-5 flex flex-col gap-3"
+                className="rounded-[20px] bg-page border border-line p-5 flex flex-col gap-3"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div

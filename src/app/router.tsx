@@ -23,6 +23,7 @@ import {
   TermsPage,
 } from '../pages/InfoPages';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import { PassPage } from '../pages/PassPage';
 import { ProductDetailPage } from '../pages/ProductDetailPage';
 import { SavedPage } from '../pages/SavedPage';
 import { SearchPage } from '../pages/SearchPage';
@@ -44,6 +45,7 @@ export function AppRouter() {
         <Route element={<Shell />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/shop" element={<ShopPage />} />
+          <Route path="/pass" element={<PassPage />} />
           <Route path="/collections" element={<CollectionsPage />} />
           <Route path="/collections/:slug" element={<CollectionDetailPage />} />
           <Route path="/products/:slug" element={<ProductDetailPage />} />

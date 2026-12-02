@@ -1,123 +1,81 @@
 /* ============================================================================
-   KINVAI DESIGN TOKENS — QUIET LUXURY / EDITORIAL MAISON
-   Warm Ivory (#F9F8F6) · Gallery White (#FFFFFF) · Silk Border (#EAE7E1)
-   Editorial Ink (#111111) · Taupe Graphite (#6B6762) · Deep Oxblood (#6D001A)
+   KINVAI PRECISION — DESIGN SYSTEM TOKENS
+   Light-only architecture. Apple hardware restraint + Linear precision.
    ============================================================================ */
 
 :root {
-  /* User-Specified Quiet Luxury / Editorial Master Palette */
-  --canvas: #F9F8F6;
-  --surface: #FFFFFF;
-  --border: #EAE7E1;
-  --ink-primary: #111111;
-  --ink-secondary: #6B6762;
-  --signature-accent: #6D001A;
-  --signature-accent-hover: #870A27;
-  --semantic-success: #1B6B44;
-  --semantic-error: #B42318;
-
   /* Core Surfaces */
-  --page: var(--canvas);
-  --page-50: #FCFBF9;
-  --page-100: #F9F8F6;
-  --page-200: #F2EFEA;
-  --page-300: #EAE7E1;
-  --page-400: #DBD6CE;
-  --page-500: #BDB7AD;
+  --canvas: #F5F5F3;
+  --surface: #FFFFFF;
+  --surface-2: #FAFAF8;
+  --sunken: #EDEDEA;
+  --hairline: #E4E3DF;
+  --hairline-strong: #D3D2CD;
 
-  --surface-elevated: var(--surface);
-  --stone: #F3F0EB;
-  --stone-hover: #EAE6DF;
-  --line: var(--border);
-  --line-strong: #DBD6CE;
-  --glass: rgba(249, 248, 246, 0.88);
+  /* Ink */
+  --ink: #1D1D1F;
+  --ink-2: #5F5E5A;
+  --ink-3: #8E8C87;
 
-  /* Ink Tonal Scale */
-  --ink: var(--ink-primary);
-  --ink-soft: #262523;
-  --ink-2: var(--ink-secondary);
-  --ink-3: #8D8882;
-  --ink-on-dark: #F9F8F6;
-  --ink-on-dark-muted: #B8B3AC;
+  /* Brand & Semantic */
+  --accent: #FF5B1F;
+  --accent-deep: #C93A0A;
+  --accent-soft: rgba(255, 91, 31, 0.1);
+  --success: #1B7A4B;
+  --success-bg: #E7F5EE;
+  --warning: #9A6200;
+  --warning-bg: #FBF3E2;
+  --error: #C0262D;
+  --error-bg: #FCEBEC;
 
-  /* Signature Accent — Deep Oxblood / Bordeaux Lacquer */
-  --brand: var(--signature-accent);
-  --brand-soft: rgba(109, 0, 26, 0.075);
-  --brand-deep: var(--signature-accent-hover);
-  --brand-ink: #540014;
-  --seaglass: #7B7269;
+  /* Frosted Surface & Elevation */
+  --frosted: rgba(245, 245, 243, 0.72);
+  --shadow-1: 0 1px 2px rgba(29, 29, 31, 0.04), 0 4px 14px rgba(29, 29, 31, 0.04);
+  --shadow-pop: 0 16px 40px rgba(29, 29, 31, 0.12), 0 2px 8px rgba(29, 29, 31, 0.06);
 
-  /* Subtle Architectural Editorial Collection Plinths */
-  --peach: #F5F2ED;
-  --peach-muted: #FAF8F5;
-  --peach-deep: #4A3E36;
+  /* Radii Scale (10 / 14 / 20 / 28 / pill) */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 9999px;
 
-  --butter: #F4F1EB;
-  --butter-muted: #F9F7F3;
-  --butter-deep: #464037;
-
-  --lilac: #F2F0EC;
-  --lilac-muted: #F8F7F4;
-  --lilac-deep: #3E3C39;
-
-  --rose: #F6EFEF;
-  --rose-muted: #FAF6F6;
-  --rose-deep: #5A2833;
-
-  /* Semantic Colours */
-  --success: var(--semantic-success);
-  --success-bg: #EBF5F0;
-  --warning: #8F5A18;
-  --warning-bg: #FAF2E6;
-  --error: var(--semantic-error);
-  --error-bg: #FCECEB;
-
-  /* Typography Families — Quiet Luxury Editorial Serif + Humanist Sans + Mono */
-  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Typography — Self-hosted Variable Geist + Geist Mono */
+  --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Fluid Type Scale */
-  --text-display: clamp(2.85rem, 2.05rem + 3.8vw, 5.25rem);
-  --text-h1: clamp(2.25rem, 1.65rem + 2.4vw, 3.85rem);
-  --text-h2: clamp(1.85rem, 1.45rem + 1.6vw, 2.95rem);
-  --text-h3: clamp(1.35rem, 1.15rem + 0.6vw, 1.7rem);
-  --text-body: clamp(0.975rem, 0.94rem + 0.14vw, 1.05rem);
+  --text-display: clamp(2.5rem, 1.5rem + 4.2vw, 4.75rem);
+  --text-h1: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  --text-h2: clamp(1.625rem, 1.25rem + 1.5vw, 2.375rem);
+  --text-h3: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+  --text-body: 1rem;
   --text-small: 0.875rem;
   --text-label: 0.6875rem;
 
   /* Line Heights */
-  --leading-display: 0.98;
-  --leading-h1: 1.04;
-  --leading-h2: 1.1;
-  --leading-h3: 1.22;
-  --leading-body: 1.6;
-  --leading-small: 1.48;
+  --leading-display: 1.02;
+  --leading-h1: 1.06;
+  --leading-h2: 1.12;
+  --leading-h3: 1.24;
+  --leading-body: 1.55;
+  --leading-small: 1.45;
 
-  /* Radii Scale — Moderately Rounded Quiet Luxury Architecture */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-pill: 9999px;
+  /* Layout & Header */
+  --header-h: 52px;
+  --container-max: 1200px;
+  --container-wide: 1440px;
+  --page-pad: 16px;
+  --section-gap: 72px;
+  --bento-gap: 16px;
 
-  /* Spacing & Layout */
-  --space-base: 8px;
-  --container-max: 1320px;
-  --page-pad: 20px;
-  --section-gap: 76px;
-  --bento-gap: 20px;
-
-  /* Elevation — Whisper-Soft Atelier Daylight Depth */
-  --shadow-card: 0 1px 2px rgba(17, 17, 17, 0.03), 0 6px 20px rgba(17, 17, 17, 0.025);
-  --shadow-float: 0 18px 48px rgba(17, 17, 17, 0.08), 0 2px 8px rgba(17, 17, 17, 0.03);
-
-  /* Motion Timing — Poised Editorial Deceleration */
+  /* Motion Timing */
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 160ms;
-  --dur-base: 260ms;
-  --dur-reveal: 440ms;
+  --dur-fast: 150ms;
+  --dur-base: 240ms;
+  --dur-reveal: 420ms;
 
   /* Z-Index Scale */
   --z-base: 0;
@@ -127,26 +85,96 @@
   --z-dialog: 70;
   --z-toast: 80;
   --z-tooltip: 90;
+
+  /* Default Product Scope Fallback */
+  --p: var(--ink);
+  --p-soft: var(--sunken);
+  --p-ink: var(--accent-deep);
+
+  /* Backward-compatible token aliases for existing pages */
+  --page: var(--canvas);
+  --page-50: var(--surface-2);
+  --page-100: var(--canvas);
+  --page-200: var(--sunken);
+  --surface-elevated: var(--surface);
+  --stone: var(--sunken);
+  --stone-hover: #E3E2DD;
+  --border: var(--hairline);
+  --line: var(--hairline);
+  --line-strong: var(--hairline-strong);
+  --glass: var(--frosted);
+  --ink-primary: var(--ink);
+  --ink-secondary: var(--ink-2);
+  --ink-soft: #2E2E30;
+  --ink-on-dark: #F5F5F3;
+  --ink-on-dark-muted: #A6A5A0;
+  --ash-dark: #1D1D1F;
+  --ash-dark-elevated: #28282B;
+  --ash-dark-border: rgba(245, 245, 243, 0.14);
+  --brand: var(--accent);
+  --brand-soft: var(--accent-soft);
+  --brand-deep: var(--accent-deep);
+  --brand-ink: var(--accent-deep);
+  --signature-accent: var(--accent);
+  --signature-accent-hover: var(--accent-deep);
+  --violet: #4F46E5;
+  --violet-soft: #EEEDFC;
+  --violet-deep: #4338CA;
+  --seaglass: #5F5E5A;
+  --peach: #FBECE7;
+  --peach-muted: #F9F3F0;
+  --peach-deep: #1D1D1F;
+  --butter: #FBF2E3;
+  --butter-muted: #FAF6EE;
+  --butter-deep: #1D1D1F;
+  --lilac: #EEEDFC;
+  --lilac-muted: #F4F3FB;
+  --lilac-deep: #4338CA;
+  --rose: #F8ECE7;
+  --rose-muted: #F9F2EF;
+  --rose-deep: #9A3412;
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-pill: var(--r-pill);
+  --shadow-card: var(--shadow-1);
+  --shadow-float: var(--shadow-pop);
 }
 
 @media (min-width: 768px) {
   :root {
-    --page-pad: 32px;
-    --section-gap: 96px;
-    --bento-gap: 22px;
+    --page-pad: 28px;
+    --section-gap: 92px;
+    --bento-gap: 20px;
   }
 }
 
 @media (min-width: 1024px) {
   :root {
-    --page-pad: 44px;
-    --section-gap: 116px;
+    --header-h: 56px;
+    --page-pad: 32px;
+    --section-gap: 112px;
   }
 }
 
-/* Base Document Rules */
+/* 12 Product Colour Scopes — Every --p-ink verified >= 4.5:1 AA on white, canvas & --p-soft */
+[data-product="runway"] { --p: #0D7A5F; --p-soft: #E8F4EF; --p-ink: #0D7A5F; }
+[data-product="subscription-autopsy"] { --p: #C73E1D; --p-soft: #FBECE7; --p-ink: #C13C1C; }
+[data-product="prompt-vault"] { --p: #4F46E5; --p-soft: #EEEDFC; --p-ink: #4F46E5; }
+[data-product="context-meter"] { --p: #0E7490; --p-soft: #E6F4F7; --p-ink: #0E7490; }
+[data-product="loot-odds"] { --p: #B45309; --p-soft: #FBF2E3; --p-ink: #B45309; }
+[data-product="idle-forge"] { --p: #7C3AED; --p-soft: #F2ECFC; --p-ink: #7C3AED; }
+[data-product="founder-split"] { --p: #1D4ED8; --p-soft: #E9EFFB; --p-ink: #1D4ED8; }
+[data-product="freelance-rate-lab"] { --p: #0F766E; --p-soft: #E7F4F2; --p-ink: #0F766E; }
+[data-product="invoice-foundry"] { --p: #334155; --p-soft: #EEF1F5; --p-ink: #334155; }
+[data-product="net-worth-atlas"] { --p: #15803D; --p-soft: #E8F4EC; --p-ink: #157F3C; }
+[data-product="agent-blueprint"] { --p: #9333EA; --p-soft: #F5ECFC; --p-ink: #9333EA; }
+[data-product="realm-rules"] { --p: #9A3412; --p-soft: #F8ECE7; --p-ink: #9A3412; }
+
+/* Base Document */
 html {
-  background-color: var(--page);
+  background-color: var(--canvas);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
@@ -155,12 +183,13 @@ html {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 16px);
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-  background-color: var(--page);
+  background-color: var(--canvas);
   color: var(--ink);
   font-size: var(--text-body);
   line-height: var(--leading-body);
@@ -168,7 +197,7 @@ body {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Typography Discipline */
+/* Typography Discipline — Zero Serif, Zero Decorative Italics */
 h1, h2, h3, h4, .text-balance {
   font-family: var(--font-display);
   text-wrap: balance;
@@ -182,11 +211,12 @@ p {
   max-width: 60ch;
 }
 
+/* Legacy class repurposed to weight-contrast regular clause (no serif/italic) */
 .font-accent-serif {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: -0.025em;
   color: var(--ink-2);
 }
 
@@ -194,8 +224,8 @@ p {
   font-family: var(--font-display);
   font-size: var(--text-display);
   line-height: var(--leading-display);
-  letter-spacing: -0.025em;
-  font-weight: 600;
+  letter-spacing: -0.035em;
+  font-weight: 650;
   text-wrap: balance;
 }
 
@@ -203,8 +233,8 @@ p {
   font-family: var(--font-display);
   font-size: var(--text-h1);
   line-height: var(--leading-h1);
-  letter-spacing: -0.02em;
-  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-weight: 650;
   text-wrap: balance;
 }
 
@@ -212,7 +242,7 @@ p {
   font-family: var(--font-display);
   font-size: var(--text-h2);
   line-height: var(--leading-h2);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   font-weight: 600;
   text-wrap: balance;
 }
@@ -229,6 +259,7 @@ p {
 .type-body {
   font-size: var(--text-body);
   line-height: var(--leading-body);
+  letter-spacing: -0.005em;
 }
 
 .type-small {
@@ -239,13 +270,13 @@ p {
 .type-label {
   font-family: var(--font-mono);
   font-size: var(--text-label);
-  line-height: 1.25;
-  letter-spacing: 0.09em;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   font-weight: 500;
 }
 
-/* Layout Container */
+/* Containers */
 .kv-container {
   width: 100%;
   max-width: var(--container-max);
@@ -253,39 +284,46 @@ p {
   padding-inline: var(--page-pad);
 }
 
-/* Translucent Warm Parchment Glass Bar */
-.kv-glass {
-  background-color: var(--glass);
-  backdrop-filter: saturate(150%) blur(20px);
-  -webkit-backdrop-filter: saturate(150%) blur(20px);
+.kv-container-wide {
+  width: 100%;
+  max-width: var(--container-wide);
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
 }
 
-/* Subtle Editorial Hairline Grid */
+/* Frosted Bar */
+.kv-glass,
+.kv-frosted {
+  background-color: var(--frosted);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+/* Hairline Grid Backdrop */
 .kv-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(17, 17, 17, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(17, 17, 17, 0.03) 1px, transparent 1px);
+    linear-gradient(to right, rgba(29, 29, 31, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(29, 29, 31, 0.045) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
 /* Focus Ring */
 :focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* Interactive Precision Transitions */
+/* Interactive Precision Transitions (transform & opacity first) */
 .kv-press {
   transition: transform var(--dur-fast) var(--ease-out-quint),
     background-color var(--dur-fast) ease,
     border-color var(--dur-fast) ease,
     color var(--dur-fast) ease,
-    box-shadow var(--dur-fast) ease,
     opacity var(--dur-fast) ease;
 }
 
 .kv-press:active:not(:disabled) {
-  transform: scale(0.985);
+  transform: scale(0.98);
 }
 
 .kv-arrow-icon {
@@ -293,20 +331,46 @@ p {
 }
 
 .kv-bento-tile {
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-1);
   transition: transform var(--dur-base) var(--ease-out-quint),
-    border-color var(--dur-base) ease,
-    box-shadow var(--dur-base) ease;
+    border-color var(--dur-base) ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .kv-arrow-trigger:hover .kv-arrow-icon,
   .group:hover .kv-arrow-icon {
-    transform: translateX(3px);
+    transform: translateX(2px);
   }
   .kv-bento-tile:hover {
     transform: translateY(-2px);
-    box-shadow: var(--shadow-float);
+  }
+}
+
+/* Linear Spotlight Card highlight */
+.kv-spotlight-card {
+  position: relative;
+  background-color: var(--surface);
+  border: 1px solid var(--hairline);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-1);
+}
+
+/* Scroll-linked Hero Scale-In (Progressive Enhancement) */
+@keyframes kv-scroll-scale {
+  from {
+    opacity: 0.88;
+    transform: scale(0.97) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .kv-scroll-scale-in {
+    animation: kv-scroll-scale linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
   }
 }
 
@@ -331,14 +395,14 @@ p {
 }
 
 .kv-skeleton {
-  background-color: var(--stone);
+  background-color: var(--sunken);
   animation: kv-skeleton-fade 1.6s ease-in-out infinite;
 }
 
-/* Shared-element View Transitions */
+/* View Transitions */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 240ms;
+  animation-duration: 220ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -349,6 +413,9 @@ p {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .kv-scroll-scale-in {
+    animation: none !important;
   }
   ::view-transition-group(*),
   ::view-transition-old(*),

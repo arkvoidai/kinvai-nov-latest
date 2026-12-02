@@ -178,3 +178,23 @@ This file records every engineering decision and assumption made across Kinvai b
    - Composed the Library tab inside an asymmetric Promax-inspired desktop bento (8/9-col Library tile + 4/3-col supporting rail displaying the latest real order or live collection jumps + licence guidance) with restrained sliding tab indicators, `AnimatePresence` tab transitions, optimistic unsave animations, fine-pointer `.kv-bento-tile` hover lifts, and graceful avatar monogram fallback.
 
 
+
+## Prompt 1 (Kinvai Precision Reset) — Phase 1: Audit, Clean, Harden
+
+1. **Defensive Database Assumptions (Pending `/supabase/probe.sql` Results)**
+   - Until the owner runs `/supabase/probe.sql` and returns the live schema output, all server and client queries select named columns explicitly and tolerate missing optional columns.
+   - Admin authorization uses ONE shared predicate (`server/lib/adminAuth.ts` and mirrored `isProfileAdmin` in `src/lib/auth/authHelpers.ts`) accepting either `profiles.is_admin === true` or `profiles.role === 'admin'`. Queries gracefully fall back across `(id, is_admin, role)` -> `(id, is_admin)` -> `(id, role)` if a column is absent.
+   - `GET /api/status` queries `products` (`status = 'published'`) defensively and reports `{ supabaseReachable: false, publishedProductCount: 0, seedFallbackActive: true }` when Supabase is unreachable or unconfigured.
+
+2. **Unified Environment Variable Scheme**
+   - `.env.example` lists names only for the 15 canonical variables (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV`, `PAYPAL_WEBHOOK_ID`, `SITE_URL`, `RESEND_API_KEY`, `EMAIL_FROM`).
+   - `server/lib/config.ts` validates with Zod, accepts `SUPABASE_PUBLISHABLE_KEY` as a backward-compatible read fallback for `SUPABASE_ANON_KEY`, prints a boolean-only startup table, and refuses to boot in `NODE_ENV=production` without `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `SITE_URL`.
+
+3. **Express Security Hardening**
+   - Added `X-Request-Id` propagation, structured stackless JSON error responses (`centralErrorHandler`), closed CORS on `/api`, `Content-Security-Policy-Report-Only` (covering `'self'`, Supabase, PayPal, and Razorpay hosts), production `Strict-Transport-Security`, `Referrer-Policy`, `Permissions-Policy`, `X-Content-Type-Options`, `trust proxy = 1`, per-route body limits, explicit rate limiters on every POST route, and `SIGTERM`/`SIGINT` graceful shutdown.
+
+4. **Deleted Unused Files (Proven Zero Imports via `grep`)**
+   - Deleted 12 legacy home components: `HomeAssuranceBand.tsx`, `HomeClosingBanner.tsx`, `HomeCollectionsBento.tsx`, `HomeFaqSection.tsx`, `HomeFeedbackSection.tsx`, `HomeFormatStrip.tsx`, `HomeHowItWorks.tsx`, `HomeLibrarySection.tsx`, `HomeProblemBeats.tsx`, `HomeStartHereMosaic.tsx`, `HomeStartingPoint.tsx`, `HomeStandardSection.tsx`.
+   - Deleted unused `server/routes/media.ts`.
+   - Deleted all 11 unreferenced files in `public/assets/aistudio/`: `83eb81a12ddb93930324ef3dba01f774_8d137bb1.png`, `9b3a7d91a6a156a0aa3966c0c8ab47c9_e6b1d3e1.jpg`, `9cc0286902c5e8727f0dd658d52cd0a1_38352d0d.png`, `Volcanic_Ash_Color_Palette_with_HEX_Code__1__28eac44a.jpeg`, `original-2b780d40895e3cad33198bc2e86ac5a9_9f4ee09f.jpg`, `original-4526e049a1121878d23c2e8fba2eea80_007f909b.png`, `original-4c5b256851a3ba084645fe3d63101790_d535be90.png`, `original-c2466431951d7f3c8f5ac2d6e7a84d5b__1__570915d4.jpg`, `original-c7e1ececceb0a5f849db67b2b7315630_229d75d2.png`, `original-c7e1ececceb0a5f849db67b2b7315630__1__229d75d2.png`, `original-f8489bc901128ab2a65ec06713843fbf_b0f64c78.png`.
+   - Kept active homepage components (`HomeHero.tsx`, `HomeEditorialManifesto.tsx`, `HomeSelectedEditions.tsx`, `HomeDisciplineAtelier.tsx`, `HomeInteractiveWorkbench.tsx`, `HomeJourneyAndDispatch.tsx`) and active `src/assets/images/*` assets imported by `src/lib/media/studioAssets.ts`.

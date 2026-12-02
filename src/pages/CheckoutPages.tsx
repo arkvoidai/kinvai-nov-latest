@@ -202,7 +202,7 @@ export function CheckoutPage() {
 
       {/* Google Account Sync Banner */}
       {user ? (
-        <div className="rounded-[18px] bg-surface border border-line px-5 py-3.5 flex items-center justify-between gap-4">
+        <div className="rounded-[20px] bg-surface border border-line px-5 py-3.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <span className="w-9 h-9 rounded-full bg-success-bg text-success inline-flex items-center justify-center shrink-0">
               <UserCheck size={17} strokeWidth={1.9} />
@@ -219,7 +219,7 @@ export function CheckoutPage() {
           <TagPill tone="success">Google connected</TagPill>
         </div>
       ) : (
-        <div className="rounded-[18px] bg-surface border border-line px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-[20px] bg-surface border border-line px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-ink">
               Sign in with Google for automatic library sync

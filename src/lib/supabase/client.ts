@@ -5,23 +5,23 @@ let browserClient: SupabaseClient | null = null;
 
 /**
  * Browser Supabase client configured for persistent PKCE sessions under RLS.
- * Returns null if SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY are not yet configured.
+ * Returns null if SUPABASE_URL or SUPABASE_ANON_KEY are not yet configured.
  */
 export function getSupabaseBrowserClient(): SupabaseClient | null {
   if (browserClient) return browserClient;
 
-  const { supabaseUrl, supabasePublishableKey } = getPublicConfig();
+  const { supabaseUrl, supabaseAnonKey } = getPublicConfig();
   if (
     !supabaseUrl ||
-    !supabasePublishableKey ||
+    !supabaseAnonKey ||
     !/^https?:\/\//i.test(supabaseUrl) ||
-    /^https?:\/\//i.test(supabasePublishableKey) ||
-    supabasePublishableKey.length < 20
+    /^https?:\/\//i.test(supabaseAnonKey) ||
+    supabaseAnonKey.length < 20
   ) {
     return null;
   }
 
-  browserClient = createClient(supabaseUrl, supabasePublishableKey, {
+  browserClient = createClient(supabaseUrl, supabaseAnonKey, {
     auth: {
       persistSession: true,
       autoRefreshToken: true,
@@ -36,7 +36,11 @@ export function getSupabaseBrowserClient(): SupabaseClient | null {
 
 export function getPublicMediaUrl(storagePath: string | null | undefined): string | null {
   if (!storagePath) return null;
-  if (storagePath.startsWith('http://') || storagePath.startsWith('https://') || storagePath.startsWith('/')) {
+  if (
+    storagePath.startsWith('http://') ||
+    storagePath.startsWith('https://') ||
+    storagePath.startsWith('/')
+  ) {
     return storagePath;
   }
   const client = getSupabaseBrowserClient();

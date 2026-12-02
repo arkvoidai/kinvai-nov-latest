@@ -181,7 +181,7 @@ export function SignInSheet() {
                   : { opacity: 0, scale: 0.96, y: 8 }
             }
             transition={reduced ? { duration: 0.01 } : KINVAI_SPRING}
-            className="relative z-10 w-full md:max-w-[440px] bg-surface text-ink rounded-t-[26px] md:rounded-[26px] border-t md:border border-line shadow-[var(--shadow-float)] p-6 md:p-8 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] md:pb-8 focus:outline-none"
+            className="relative z-10 w-full md:max-w-[440px] bg-surface text-ink rounded-t-[20px] md:rounded-[20px] border-t md:border border-line shadow-[var(--shadow-float)] p-6 md:p-8 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] md:pb-8 focus:outline-none"
           >
             {isMobile && (
               <div
@@ -232,7 +232,7 @@ export function SignInSheet() {
               )}
 
               {showSetupGuide && (
-                <div className="mt-1 rounded-[16px] bg-stone/80 border border-line p-4 flex flex-col gap-3 text-left">
+                <div className="mt-1 rounded-[14px] bg-stone/80 border border-line p-4 flex flex-col gap-3 text-left">
                   <div className="flex items-center gap-2 text-xs font-semibold text-ink">
                     <KeyRound size={14} strokeWidth={2} className="text-brand shrink-0" />
                     <span>Connect Google OAuth credentials</span>

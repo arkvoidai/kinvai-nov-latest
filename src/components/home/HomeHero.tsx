@@ -47,7 +47,7 @@ export function HomeHero({ spotlightProducts }: HomeHeroProps) {
                 initial={reduced ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, ease: KINVAI_EASE }}
-                className="font-mono text-[11px] uppercase tracking-[0.16em] text-brand font-medium mb-4"
+                className="font-mono text-[11px] uppercase tracking-[0.16em] text-violet font-semibold mb-4"
               >
                 {t('hero.eyebrow')}
               </motion.p>
@@ -56,10 +56,10 @@ export function HomeHero({ spotlightProducts }: HomeHeroProps) {
                 initial={reduced ? false : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.05, ease: KINVAI_EASE }}
-                className="font-display font-semibold text-ink tracking-[-0.025em] leading-[0.98] text-[44px] sm:text-[58px] xl:text-[72px] text-balance"
+                className="font-display font-bold text-ink tracking-[-0.03em] leading-[1.01] text-[40px] sm:text-[54px] xl:text-[64px] text-balance"
               >
                 {t('hero.titleLine1')}
-                <span className="block italic font-medium text-ink-2 mt-1">
+                <span className="block font-medium text-ink-2 mt-1">
                   {t('hero.titleLine2')}
                 </span>
               </motion.h1>
@@ -84,14 +84,14 @@ export function HomeHero({ spotlightProducts }: HomeHeroProps) {
                 </Button>
                 <a
                   href="#live-workbench"
-                  className="group inline-flex items-center gap-1.5 py-2.5 text-[14.5px] font-medium text-ink hover:text-brand transition-colors"
+                  className="group inline-flex items-center gap-1.5 py-2.5 text-[14.5px] font-medium text-ink hover:text-violet transition-colors"
                 >
                   <span>Inspect inside an edition</span>
                   <ArrowDownRight
                     size={16}
-                    strokeWidth={1.9}
+                    strokeWidth={2}
                     aria-hidden="true"
-                    className="text-brand transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+                    className="text-violet transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
                   />
                 </a>
               </motion.div>
@@ -102,31 +102,31 @@ export function HomeHero({ spotlightProducts }: HomeHeroProps) {
               initial={reduced ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.6, delay: 0.24, ease: KINVAI_EASE }}
-              className="grid grid-cols-3 gap-4 pt-6 border-t border-line"
+              className="grid grid-cols-3 gap-4 pt-6 border-t border-line-strong"
             >
               <div>
-                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-2">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-violet font-medium">
                   Archive
                 </dt>
-                <dd className="font-display text-[26px] sm:text-[30px] font-semibold text-ink tabular-nums leading-tight mt-0.5">
+                <dd className="font-display text-[26px] sm:text-[30px] font-bold text-ink tabular-nums leading-tight mt-0.5">
                   20
                 </dd>
                 <span className="text-[12px] text-ink-2">Finished systems</span>
               </div>
-              <div className="border-l border-line pl-4">
-                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-2">
+              <div className="border-l border-line-strong pl-4">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-violet font-medium">
                   Licence
                 </dt>
-                <dd className="font-display text-[26px] sm:text-[30px] font-semibold text-ink tabular-nums leading-tight mt-0.5">
+                <dd className="font-display text-[26px] sm:text-[30px] font-bold text-ink tabular-nums leading-tight mt-0.5">
                   1×
                 </dd>
                 <span className="text-[12px] text-ink-2">Perpetual access</span>
               </div>
-              <div className="border-l border-line pl-4">
-                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-2">
+              <div className="border-l border-line-strong pl-4">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-violet font-medium">
                   Delivery
                 </dt>
-                <dd className="font-display text-[26px] sm:text-[30px] font-semibold text-ink leading-tight mt-0.5">
+                <dd className="font-display text-[26px] sm:text-[30px] font-bold text-ink leading-tight mt-0.5">
                   Instant
                 </dd>
                 <span className="text-[12px] text-ink-2">Native source files</span>
@@ -136,11 +136,11 @@ export function HomeHero({ spotlightProducts }: HomeHeroProps) {
 
           {/* Right Monumental Lookbook Plate (7 cols on desktop) */}
           <div ref={stageRef} className="lg:col-span-7 flex flex-col">
-            <div className="relative flex-1 overflow-hidden rounded-[18px] bg-stone border border-line shadow-[var(--shadow-card)] flex flex-col">
-              <div className="relative flex-1 min-h-[290px] sm:min-h-[420px] lg:min-h-[500px] overflow-hidden">
+            <div className="relative flex-1 overflow-hidden rounded-[20px] bg-ash-dark border border-ink/15 shadow-[var(--shadow-float)] flex flex-col">
+              <div className="relative flex-1 min-h-[290px] sm:min-h-[420px] lg:min-h-[500px] overflow-hidden bg-stone">
                 <motion.img
                   src={HERO_FLAGSHIP_IMAGE}
-                  alt="Kinvai quiet luxury digital monograph and architectural desk instruments on warm ivory travertine"
+                  alt="Kinvai flagship digital monograph and architectural studio instruments"
                   style={reduced ? undefined : { scale: imageScale }}
                   className="w-full h-full object-cover object-center will-change-transform"
                   fetchPriority="high"
@@ -148,28 +148,28 @@ export function HomeHero({ spotlightProducts }: HomeHeroProps) {
                 />
               </div>
 
-              {/* Shoppable Editorial Plate Caption */}
-              <div className="bg-surface border-t border-line px-5 py-3.5 sm:px-6 flex flex-wrap items-center justify-between gap-3">
+              {/* Volcanic Charcoal (#212529) Shoppable Plate Ledger with Molten Orange (#FB5607) */}
+              <div className="bg-ash-dark text-ink-on-dark border-t border-ash-dark-border px-5 py-4 sm:px-6 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-brand shrink-0">
+                  <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-brand font-semibold shrink-0">
                     Plate 01
                   </span>
-                  <span aria-hidden="true" className="text-line-strong">
+                  <span aria-hidden="true" className="text-white/25">
                     /
                   </span>
-                  <span className="text-[13.5px] font-medium text-ink truncate">
+                  <span className="text-[13.5px] font-medium text-ink-on-dark truncate">
                     {featuredPlate ? featuredPlate.name : 'Marketplace Launch System'}
                   </span>
                 </div>
                 <Link
                   to={featuredPlate ? `/products/${featuredPlate.slug}` : '/shop'}
                   viewTransition
-                  className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-brand hover:text-brand-deep transition-colors shrink-0"
+                  className="group inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand hover:text-white transition-colors shrink-0"
                 >
                   <span className="tabular-nums">
                     {featuredPlate ? `Inspect · ${formatPrice(featuredPlate.price_cents)}` : 'Inspect edition'}
                   </span>
-                  <ArrowUpRight size={14} strokeWidth={2} className="kv-arrow-icon" aria-hidden="true" />
+                  <ArrowUpRight size={14} strokeWidth={2.2} className="kv-arrow-icon" aria-hidden="true" />
                 </Link>
               </div>
             </div>

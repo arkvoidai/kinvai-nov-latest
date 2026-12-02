@@ -1,17 +1,21 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { PRECISION_TOOLS } from '../catalog/toolsSpec';
 import { contrastRatio, wcagGrade } from '../contrast';
-import { accentToTileVariant, formatPrice, getProductDescription } from './format';
+import { accentToTileVariant, formatPrice, formatUsd, getProductDescription } from './format';
 import { querySeedProducts } from './repository';
 import { SEED_COLLECTIONS, SEED_PRODUCTS } from './seed';
 import { CollectionSchema, ProductSchema } from './types';
 
-test('formatPrice formats integer USD cents cleanly', () => {
-  assert.equal(formatPrice(0), '$0');
-  assert.equal(formatPrice(4900), '$49');
-  assert.equal(formatPrice(2450), '$24.50');
-  assert.equal(formatPrice(12999), '$129.99');
-  assert.equal(formatPrice(-100), '$0');
+test('formatUsd and formatPrice format integer USD cents cleanly without trailing .00', () => {
+  assert.equal(formatUsd(0), '$0');
+  assert.equal(formatUsd(900), '$9');
+  assert.equal(formatUsd(1200), '$12');
+  assert.equal(formatUsd(3900), '$39');
+  assert.equal(formatUsd(2450), '$24.50');
+  assert.equal(formatUsd(12999), '$129.99');
+  assert.equal(formatUsd(-100), '$0');
+  assert.equal(formatPrice(1400), '$14');
 });
 
 test('accentToTileVariant maps all collection accents accurately', () => {
@@ -33,7 +37,7 @@ test('getProductDescription falls back to short_description when description is 
   );
 });
 
-test('seed catalogue has exact 4 collections and 20 valid products with zero forbidden copy', () => {
+test('seed catalogue has valid collections and products with zero forbidden copy', () => {
   assert.equal(SEED_COLLECTIONS.length, 4);
   assert.equal(SEED_PRODUCTS.length, 20);
 
@@ -67,16 +71,36 @@ test('querySeedProducts filters by collection, format, price, query and sorts de
   assert.equal(searchHit.items[0].slug, 'cultivation-universe-builder');
 });
 
-test('Porcelain & Pop core text/background pairs meet WCAG AA contrast requirements', () => {
-  assert.ok(contrastRatio('#111111', '#F4F2EE') >= 15);
-  assert.ok(contrastRatio('#111111', '#FFFFFF') >= 18);
-  assert.ok(contrastRatio('#55524D', '#FFFFFF') >= 7);
-  assert.ok(contrastRatio('#55524D', '#F4F2EE') >= 6.5);
+test('Kinvai Precision core tokens and all 12 product --p-ink variants pass WCAG AA (>= 4.5:1)', () => {
+  assert.ok(contrastRatio('#1D1D1F', '#F5F5F3') >= 15);
+  assert.ok(contrastRatio('#1D1D1F', '#FFFFFF') >= 16);
+  assert.ok(contrastRatio('#5F5E5A', '#F5F5F3') >= 5.5);
+  assert.ok(contrastRatio('#5F5E5A', '#FFFFFF') >= 6);
+  assert.ok(contrastRatio('#C93A0A', '#F5F5F3') >= 4.5);
   assert.ok(contrastRatio('#C93A0A', '#FFFFFF') >= 4.5);
-  assert.equal(wcagGrade(contrastRatio('#C93A0A', '#FFFFFF')), 'AA');
-  assert.ok(contrastRatio('#F4F2EE', '#111111') >= 15);
-  assert.ok(contrastRatio('#111111', '#FFD9C4') >= 12);
-  assert.ok(contrastRatio('#111111', '#FFEFA8') >= 14);
-  assert.ok(contrastRatio('#111111', '#DDD3FF') >= 12);
-  assert.ok(contrastRatio('#111111', '#FFD3DE') >= 12);
+  assert.equal(wcagGrade(contrastRatio('#C93A0A', '#F5F5F3')), 'AA');
+  assert.ok(contrastRatio('#1B7A4B', '#F5F5F3') >= 4.5);
+  assert.ok(contrastRatio('#9A6200', '#F5F5F3') >= 4.5);
+  assert.ok(contrastRatio('#C0262D', '#F5F5F3') >= 4.5);
+  assert.ok(contrastRatio('#F5F5F3', '#1D1D1F') >= 15);
+
+  assert.equal(PRECISION_TOOLS.length, 12);
+  for (const tool of PRECISION_TOOLS) {
+    assert.ok(
+      contrastRatio(tool.inkColor, '#FFFFFF') >= 4.5,
+      `${tool.slug} --p-ink fails 4.5:1 on white`
+    );
+    assert.ok(
+      contrastRatio(tool.inkColor, '#F5F5F3') >= 4.5,
+      `${tool.slug} --p-ink fails 4.5:1 on canvas`
+    );
+    assert.ok(
+      contrastRatio(tool.inkColor, tool.softColor) >= 4.5,
+      `${tool.slug} --p-ink fails 4.5:1 on --p-soft`
+    );
+    assert.ok(
+      tool.priceCents >= 900 && tool.priceCents <= 1900,
+      `${tool.slug} price outside $9-$19 range`
+    );
+  }
 });

@@ -135,7 +135,7 @@ export function ProductEditorialSections({
             aria-labelledby="whats-inside-heading"
             className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch"
           >
-            <div className="lg:col-span-7 rounded-[28px] lg:rounded-[36px] bg-surface border border-line p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
+            <div className="lg:col-span-7 rounded-[28px] lg:rounded-[28px] bg-surface border border-line p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
               <div className="flex flex-col gap-2">
                 <span className="type-label text-ink-2">Package contents</span>
                 <h2 id="whats-inside-heading" className="type-h2 font-semibold text-ink">
@@ -156,7 +156,7 @@ export function ProductEditorialSections({
             </div>
 
             <div
-              className={`lg:col-span-5 rounded-[28px] lg:rounded-[36px] ${tintBg} border border-ink/8 p-6 sm:p-8 flex flex-col justify-between gap-5`}
+              className={`lg:col-span-5 rounded-[28px] lg:rounded-[28px] ${tintBg} border border-ink/8 p-6 sm:p-8 flex flex-col justify-between gap-5`}
             >
               <div className="flex items-center justify-between gap-3">
                 <TagPill className="bg-surface/95">File structure</TagPill>
@@ -165,7 +165,7 @@ export function ProductEditorialSections({
                 </span>
               </div>
 
-              <div className="rounded-[22px] bg-surface/92 border border-ink/10 p-5 font-mono text-xs leading-relaxed text-ink overflow-x-auto">
+              <div className="rounded-[20px] bg-surface/92 border border-ink/10 p-5 font-mono text-xs leading-relaxed text-ink overflow-x-auto">
                 <div className="font-semibold text-ink flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-brand shrink-0" aria-hidden="true" />
                   <span>{fileTree.rootLabel}</span>
@@ -201,7 +201,7 @@ export function ProductEditorialSections({
         <Reveal>
           <section
             aria-labelledby="made-for-heading"
-            className="relative rounded-[28px] lg:rounded-[36px] bg-stone kv-notched-corner p-6 sm:p-8 lg:p-12 border border-line"
+            className="relative rounded-[28px] lg:rounded-[28px] bg-stone kv-notched-corner p-6 sm:p-8 lg:p-12 border border-line"
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
               <div className="lg:col-span-4 flex flex-col gap-2.5 pr-8">
@@ -215,7 +215,7 @@ export function ProductEditorialSections({
                 {product.audience.map((persona, idx) => (
                   <li
                     key={persona}
-                    className="rounded-[22px] bg-surface border border-line p-5 flex flex-col justify-between gap-4"
+                    className="rounded-[20px] bg-surface border border-line p-5 flex flex-col justify-between gap-4"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-2 tabular-nums">
@@ -273,7 +273,7 @@ export function ProductEditorialSections({
       <Reveal>
         <section
           aria-labelledby="product-details-heading"
-          className="rounded-[28px] lg:rounded-[36px] bg-surface border border-line p-6 sm:p-8 lg:p-10 flex flex-col gap-6"
+          className="rounded-[28px] lg:rounded-[28px] bg-surface border border-line p-6 sm:p-8 lg:p-10 flex flex-col gap-6"
         >
           <div className="flex flex-col gap-1.5">
             <span className="type-label text-ink-2">Specifications</span>
@@ -286,7 +286,7 @@ export function ProductEditorialSections({
             {detailRows.map(({ id, label, value, href, Icon }) => (
               <div
                 key={id}
-                className="rounded-[22px] bg-page border border-line p-4 sm:p-5 flex items-start gap-3.5"
+                className="rounded-[20px] bg-page border border-line p-4 sm:p-5 flex items-start gap-3.5"
               >
                 <span className="w-10 h-10 rounded-full bg-ink text-ink-on-dark inline-flex items-center justify-center shrink-0">
                   <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
@@ -330,7 +330,7 @@ export function ProductEditorialSections({
       <Reveal>
         <section
           aria-labelledby="delivery-heading"
-          className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start rounded-[28px] lg:rounded-[36px] bg-stone/70 border border-line p-6 sm:p-8 lg:p-10"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start rounded-[28px] lg:rounded-[28px] bg-stone/70 border border-line p-6 sm:p-8 lg:p-10"
         >
           <div className="lg:col-span-4 flex flex-col gap-3">
             <span className="w-11 h-11 rounded-full bg-surface border border-line text-ink inline-flex items-center justify-center">
@@ -398,7 +398,7 @@ export function ProductEditorialSections({
       <Reveal>
         <section
           aria-label="Final purchase call to action"
-          className="rounded-[28px] lg:rounded-[36px] bg-ink text-ink-on-dark p-7 sm:p-10 lg:p-14 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+          className="rounded-[28px] lg:rounded-[28px] bg-ink text-ink-on-dark p-7 sm:p-10 lg:p-14 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
         >
           <div className="flex flex-col gap-2.5 max-w-2xl">
             <div className="inline-flex items-center gap-2">
